@@ -1,6 +1,6 @@
 # Signaux utilisés
 
-Colonnes lues par `scripts/analyze.py`, toutes à 1 Hz. Les colonnes absentes sont ignorées (la section correspondante du rapport peut alors être vide).
+Colonnes lues par `scripts/analyze.py`, toutes enregistrées une fois par seconde (1 Hz). Les colonnes absentes sont ignorées (la section correspondante du rapport peut alors être vide).
 
 | Fichier | Colonne | Usage |
 |---|---|---|
