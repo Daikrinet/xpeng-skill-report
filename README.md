@@ -22,6 +22,10 @@ Un skill pour [Claude](https://claude.ai) qui transforme les données de télém
 
 Les capacités et autonomies sont des **estimations** déduites des données, pas des mesures constructeur.
 
+## Voir un exemple
+
+Un rapport complet est fourni dans [`docs/demo/rapport_demo.html`](docs/demo/rapport_demo.html) (à télécharger puis ouvrir dans un navigateur ; connexion internet requise pour les graphiques). **Toutes les données sont inventées** : un mois simulé par [`demo/make_demo_data.py`](demo/make_demo_data.py) (physique simplifiée, VIN fictif, tarif fictif). Ce n'est la voiture de personne.
+
 ## 1. Récupérer vos données
 
 Xpeng fournit les données de votre véhicule sur demande (Data Act européen) : <https://www.xpeng.com/fr/data-act/>

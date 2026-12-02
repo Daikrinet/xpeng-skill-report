@@ -7,3 +7,5 @@ xpeng_*.html
 __pycache__/
 *.pyc
 .DS_Store
+!docs/demo/data_demo.json
+!docs/demo/rapport_demo.html
