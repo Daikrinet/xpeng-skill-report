@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xpeng G6 – tableau de bord mensuel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#edf1f4;--sf:#fff;--ink:#12212b;--mu:#5b6b76;--ln:#d9e1e7;--pe:#0e6b7e;--am:#d98a1c;--mi:#25a07a;--co:#cf4b43;--gr:rgba(18,33,43,.07);
+--hd:'Bricolage Grotesque','Segoe UI',sans-serif;--bd:'Figtree','Segoe UI',system-ui,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a21;--sf:#15262f;--ink:#e6eef2;--mu:#93a6b2;--ln:#243843;--pe:#3fb5cc;--am:#f0ac3f;--mi:#44c79c;--co:#ef7a72;--gr:rgba(230,238,242,.08)}}
+:root[data-theme="dark"]{--bg:#0e1a21;--sf:#15262f;--ink:#e6eef2;--mu:#93a6b2;--ln:#243843;--pe:#3fb5cc;--am:#f0ac3f;--mi:#44c79c;--co:#ef7a72;--gr:rgba(230,238,242,.08)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--bd)}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+h1,h2,.big{font-family:var(--hd);margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.1}h2{font-size:20px;margin:36px 0 12px}
+.sub{color:var(--mu);margin:6px 0 0}
+.hero{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:20px;margin-top:18px}
+.hero .top{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end;justify-content:space-between}
+.big{font-size:clamp(44px,10vw,72px);line-height:1;font-weight:700;color:var(--pe)}
+.big small{font-size:.35em;color:var(--mu);font-weight:500;margin-left:6px}
+.kp{display:flex;gap:22px;flex-wrap:wrap;color:var(--mu);font-size:14px}.kp b{display:block;color:var(--ink);font:600 20px var(--hd)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.k{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:14px}
+.k .v{font:700 28px/1.1 var(--hd)}.k .v small{font-size:14px;color:var(--mu);font-weight:500}.k .l{color:var(--mu);font-size:13px;margin-top:4px}
+.k.am .v{color:var(--am)}.k.mi .v{color:var(--mi)}.k.pe .v{color:var(--pe)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.c{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:16px;min-width:0}
+.c h3{font:600 16px var(--hd);margin:0 0 2px}.c p{margin:0 0 10px;color:var(--mu);font-size:13.5px}
+.cv{position:relative;height:230px}.hero .cv{height:200px;margin-top:14px}
+.ins{display:grid;gap:10px}.ins div{background:var(--sf);border:1px solid var(--ln);border-left:4px solid var(--pe);border-radius:10px;padding:12px 14px}
+.ins .w{border-left-color:var(--co)}.ins .g{border-left-color:var(--mi)}.ins .a{border-left-color:var(--am)}.ins b{display:block}
+.tw{overflow-x:auto;max-height:380px;overflow-y:auto}table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{position:sticky;top:0;background:var(--sf);color:var(--mu);font-weight:600}
+.t{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;background:var(--gr)}.t.dc{background:var(--am);color:#1b1200}
+.ty{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;text-align:center}.ty div{background:var(--gr);border-radius:10px;padding:8px 2px}.ty b{display:block;font:700 20px var(--hd)}.ty span{font-size:12px;color:var(--mu)}
+.note{color:var(--mu);font-size:12.5px;margin-top:28px}
+</style></head><body><main>
+<h1>Xpeng G6 Long Range</h1>
+<p class="sub" id="per"></p>
+<section class="hero">
+ <div class="top"><div class="big" id="km"></div>
+ <div class="kp"><span><b id="k1"></b>trajets</span><span><b id="k2"></b>au volant</span><span><b id="k3"></b>vitesse moyenne</span><span><b id="k4"></b>trajet le plus long</span></div></div>
+ <div class="cv"><canvas id="soc"></canvas></div>
+ <p class="sub" style="font-size:13px;margin-top:8px">Niveau de batterie toutes les 3 h. Les bandes grises marquent les périodes de recharge.</p>
+</section>
+<div class="grid" id="kpis"></div>
+
+<h2>Ce que racontent tes données</h2><div class="ins" id="ins"></div>
+
+<h2>Où part l’énergie</h2>
+<div class="cards">
+ <div class="c" id="bilc"><h3>De la prise à la route</h3><p id="bp"></p><div class="cv" style="height:130px"><canvas id="bil"></canvas></div><div class="tw"><table id="bt"></table></div></div>
+ <div class="c" id="rgc"><h3>Autonomie affichée et réelle</h3><p>Réelle : capacité utile estimée × niveau ÷ ta consommation du mois.</p><div class="tw"><table id="rg"></table></div><p id="rgn" style="margin-top:10px"></p></div>
+</div>
+<h2>Conduite</h2>
+<div class="cards">
+ <div class="c"><h3>Kilomètres et consommation par jour</h3><p>Barres : km parcourus. Courbe : kWh/100 km.</p><div class="cv"><canvas id="day"></canvas></div></div>
+ <div class="c"><h3>Consommation selon la vitesse</h3><p>kWh/100 km, régénération comprise.</p><div class="cv"><canvas id="spd"></canvas></div></div>
+ <div class="c"><h3>Quand tu roules</h3><p>Kilomètres par heure de la journée, moyenne par jour.</p><div class="cv"><canvas id="hr"></canvas></div></div>
+ <div class="c"><h3>Les 5 plus longs trajets</h3><p>&nbsp;</p><div class="tw"><table id="top"></table></div></div>
+</div>
+
+<div class="cards" style="margin-top:12px"><div class="c" id="stc"><h3>Style de conduite</h3><p>Événements relevés par les capteurs sur le mois.</p><div class="grid" id="st" style="margin:0"></div></div></div>
+<h2>Recharge</h2>
+<div class="cards">
+ <div class="c" id="dccard"><h3>Recharge rapide du <span id="dcd"></span></h3><p id="dcp"></p><div class="cv"><canvas id="dc"></canvas></div></div>
+ <div class="c"><h3>Toutes les recharges</h3><p id="sp"></p><div class="tw"><table id="sess"></table></div></div>
+</div>
+
+<div class="cards" style="margin-top:12px"><div class="c" id="ghc"><h3>Quand la voiture tire du courant</h3><p id="ghp"></p><div class="cv"><canvas id="gh"></canvas></div><div class="grid" id="pl" style="margin-top:12px"></div></div></div>
+<h2>Batterie, pneus et records</h2>
+<div class="cards" style="margin-bottom:12px"><div class="c" id="hc"><h3>Santé de la batterie</h3><p>Capacité utile estimée à chaque recharge lente (kWh). La dispersion vient du niveau affiché, arrondi au point.</p><div class="cv"><canvas id="cap"></canvas></div><div class="grid" id="hk" style="margin-top:12px"></div></div></div>
+<div class="cards"><div class="c"><h3>Pression des 4 pneus (bar)</h3><p>Médiane quotidienne. Elle varie avec la température des pneus.</p><p id="tya"></p><div class="ty" id="tyl"></div><div class="cv"><canvas id="ty"></canvas></div></div>
+<div class="c"><h3>Records du mois</h3><p>Valeurs maximales relevées par les capteurs.</p><div class="grid" id="rec" style="margin:0"></div></div></div>
+
+<h2>Historique</h2>
+<div class="cards" id="histc"><div class="c"><h3>Distance et consommation</h3><div class="cv"><canvas id="h1"></canvas></div></div><div class="c"><h3>Capacité utile et veille</h3><div class="cv"><canvas id="h2"></canvas></div></div><div class="c"><h3>Mois par mois</h3><div class="tw"><table id="histt"></table></div></div></div>
+<p class="note">Méthode : l’heure est convertie en Europe/Paris. Les valeurs aberrantes des capteurs (vitesse 255 km/h, SOC 255 %) sont écartées. La consommation est l’énergie nette de la batterie (tension × courant) rapportée à la distance ; la capacité utile est estimée sur les recharges lentes (kWh entrés ÷ points de SOC gagnés).</p>
+</main>
+<script>
+const D=/*DATA*/;
+const f=(x,n=0)=>Number(x).toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n});
+const $=id=>document.getElementById(id);
+$('per').textContent=`Du ${D.period[0]} au ${D.period[1]} · ${D.days} jours, ${D.active_days} jours de route`;
+$('km').innerHTML=f(D.km)+'<small>km</small>';
+$('k1').textContent=D.trips;$('k2').textContent=f(D.hours,0)+' h';$('k3').textContent=D.vavg+' km/h';$('k4').textContent=D.long[0]+' km';
+const dl=(k,d=1)=>{if(!D.prev||D.prev[k]==null)return '';const x=D[k]-D.prev[k];return ` <small style="color:var(--mu)">(${x>=0?'+':''}${f(x,Math.abs(x)>=10?0:d)} vs mois préc.)</small>`};
+const K=(v,u,l,c='',k)=>`<div class="k ${c}"><div class="v">${v}<small> ${u}</small></div><div class="l">${l}${k?dl(k):''}</div></div>`;
+$('kpis').innerHTML=K(f(D.kwh100,1),'kWh/100 km','consommation nette','am','kwh100')+K(D.regen_share,'%','de l’énergie récupérée au freinage','mi','regen_share')+K(f(D.chg_kwh),'kWh','rechargés dans la batterie','pe','chg_kwh')+K('≈ '+D.cap,'kWh','capacité utile estimée','pe')+K(f(D.med_trip,1),'km','trajet médian')+K(D.soc_med,'%','niveau de batterie médian')+(D.cost?K(f(D.cost.eur,0),'€',D.cost.pub_missing?'électricité du mois (hors bornes publiques)':'électricité du mois','am')+K(f(D.cost.per100,1),'€/100 km','coût aux 100 km, veille et pertes comprises'):'');
+const I=(c,t,x)=>`<div class="${c}"><b>${t}</b>${x}</div>`;
+$('ins').innerHTML=
+I('a','L’autoroute coûte cher',`Entre 30 et 70 km/h tu consommes ${f(Math.min(D.bins.c[1],D.bins.c[2]),1)} à ${f(Math.max(D.bins.c[1],D.bins.c[2]),1)} kWh/100 km. Au-dessus de 110 km/h, ça monte à ${f(D.bins.c[5],1)}, soit environ ${Math.round((D.bins.c[5]/D.bins.c[2]-1)*100)} % de plus.`)+
+I('g','Une recharge presque 100 % maison',`${D.n_ac} recharges lentes (≈ ${f(D.ac_pmed,1)} kW), avec un rendement d’environ ${D.eff} %. ${D.dc?`Recharge rapide : ${D.dc.s0} → ${D.dc.s1} % en ${D.dc.min} min, pic à ${D.dc.pk} kW.`:'Aucune recharge rapide ce mois-ci.'}`)+
+I('','Beaucoup de temps à pleine charge',`La batterie reste au moins à 99 % pendant ${f(D.soc_ge99,1)} % du temps et à 95 % ou plus pendant ${f(D.soc_ge95,0)} %. Si ta batterie est de type NMC, viser 80 à 90 % au quotidien la ménage davantage.`)+
+I('w','Consommation à l’arrêt à vérifier',`Voiture garée, non branchée, la batterie débite environ ${f(D.stby_kw,2)} kW, soit environ ${f(D.stby_kw*24,1)} kWh par jour${D.bilan?`, ${f(D.bilan.stby,0)} kWh sur le mois, soit ${f(D.bilan.stby/D.bilan.grid*100,0)} % de ce qui sort de la prise`:''}. Si ça te surprend, regarde du côté du mode sentinelle, du préchauffage programmé et de la protection de l’habitacle.`)+
+(D.cost&&D.cost.hc_share!=null?I(D.cost.hc_share>=90?'g':'a','Heures creuses',`${f(D.cost.hc_share,0)} % de tes kWh à domicile sont tirés en heures creuses. Prix moyen payé à domicile : ${f(D.cost.avg*100,1)} c€/kWh, soit ${f(D.cost.home_kwh,0)} kWh pour ${f(D.cost.home_eur,0)} €.`):'')+
+(D.public&&D.public.n?I('a','Recharges sur borne publique',`${D.public.n} recharge${D.public.n>1?'s':''} au-dessus de ${f(D.public.home_max_kw,1)} kW : ${f(D.public.kwh_grid,0)} kWh, pic à ${f(D.public.pmax,0)} kW.${D.cost&&D.cost.pub_eur!=null?` Coût : ${f(D.cost.pub_eur,0)} €, soit ${f(D.cost.pub_avg*100,1)} c€/kWh${D.cost.avg?`, contre ${f(D.cost.avg*100,1)} à domicile`:''}.`:' Donne le prix payé pour intégrer leur coût.'}`):'')+
+(D.plein&&D.plein.wait_avg>=3?I('a','La voiture attend pleine',`${D.plein.n_full} départs sur ${D.plein.n_dep} sont précédés d’une batterie à 99 % ou plus, qui attend en moyenne ${f(D.plein.wait_avg,1)} h avant de partir (maximum ${f(D.plein.wait_max,0)} h). Programmer la fin de charge plus près du départ, ou viser 80 à 90 % si la batterie est de type NMC, la ménagerait.`):'')+
+(D.style&&D.style.short_share>=15&&D.style.short_c&&D.style.long_c?I('a','Beaucoup de trajets très courts',`${f(D.style.short_share)} % des trajets font moins de 5 km (${f(D.style.short_n)} trajets). Ils consomment ${f(D.style.short_c,1)} kWh/100 km, contre ${f(D.style.long_c,1)} pour les autres.`):'')+
+(()=>{const b=D.tbins;if(!b)return '';const o=b.c.map((c,i)=>({c,km:b.km[i],l:b.l[i]})).filter(x=>x.c&&x.km>=50);if(o.length<2)return '';const lo=o[0],hi=o[o.length-1];if(lo.c-hi.c<1)return '';return I('a','Le froid se paie',`Batterie à ${lo.l} : ${f(lo.c,1)} kWh/100 km, contre ${f(hi.c,1)} à ${hi.l}, soit ${Math.round((lo.c/hi.c-1)*100)} % de plus.`)})()+
+(D.n_precond?I('a','Préchauffage branché',`${D.n_precond} fois, la batterie s’est vidée de ${f(D.precond_kwh,1)} kWh au total alors que la voiture était branchée (puissance de recharge ≈ 3,5 kW mais consommation plus forte). C’est cohérent avec de la climatisation ou du préchauffage sur le secteur, à confirmer.`):'')+
+(D.tyre_alert&&D.tyre_alert.flag?I('w','Pneus à vérifier',`Écart de ${f(D.tyre_alert.gap,2)} bar entre deux roues, ou une roue qui perd de la pression plus vite que les autres. À contrôler au gonfleur.`):I('g','Pneus bien équilibrés',`Pression actuelle entre ${f(Math.min(...Object.values(D.tyre_last)),2)} et ${f(Math.max(...Object.values(D.tyre_last)),2)} bar, sans écart entre les 4 roues.`));
+const R=(v,l)=>`<div class="k"><div class="v" style="font-size:22px">${v}</div><div class="l">${l}</div></div>`;
+$('rec').innerHTML=R(D.vmax+' km/h','vitesse max')+R(D.pmax+' kW','puissance max')+R(D.regmax+' kW','récupération max')+R(D.torq+' Nm','couple max (moteur arrière)')+R(f(D.rpm)+' tr/min','régime moteur max')+R(D.doors,'ouvertures porte conducteur');
+$('top').innerHTML='<tr><th>Date</th><th>km</th><th>Durée</th><th>kWh/100</th><th>Moy.</th></tr>'+D.top.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${Math.floor(r[2]/60)}h${String(r[2]%60).padStart(2,'0')}</td><td>${f(r[3],1)}</td><td>${r[4]} km/h</td></tr>`).join('');
+$('sess').innerHTML='<tr><th>Date</th><th>Début</th><th>Durée</th><th>SOC</th><th>kWh</th><th>Pic kW</th><th>Type</th><th>Lieu</th></tr>'+D.sess.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${Math.floor(r[2]/60)}h${String(r[2]%60).padStart(2,'0')}</td><td>${r[3]} → ${r[4]} %</td><td>${f(r[5],1)}</td><td>${f(r[6],1)}</td><td><span class="t ${r[7]=='DC'?'dc':''}">${r[7]=='DC'?'Rapide':'Lente'}</span></td><td>${r[8]?'Publique':'Domicile'}</td></tr>`).join('');
+$('sp').textContent=`${D.n_ac} lentes et ${D.n_dc} rapide(s) · ${f(D.chg_kwh)} kWh dont ${f(D.dc_kwh)} en rapide${D.public&&D.public.n?` · ${D.public.n} sur borne publique`:''}`;
+if(D.dc){$('dcd').textContent=D.dc.date;$('dcp').textContent=`${D.dc.s0} → ${D.dc.s1} % en ${D.dc.min} min, ${D.dc.kwh} kWh, puissance moyenne ${D.dc.avg} kW.`}else $('dccard').remove();
+const ty=D.tyre_last;$('tyl').innerHTML=[['fl','Avant G'],['fr','Avant D'],['rl','Arrière G'],['rr','Arrière D']].map(([k,l])=>`<div><b>${f(ty[k],2)}</b><span>${l}</span></div>`).join('');
+const PARTS=D.bilan?[['Roulage',D.bilan.drive],['Veille, voiture garée',D.bilan.stby],['Pertes de charge et auxiliaires branchés',D.bilan.losses],['Variation du niveau de batterie',D.bilan.delta]]:null;
+if(PARTS){const b=D.bilan;$('bp').textContent=`${f(b.grid,0)} kWh tirés à la prise, soit ${f(b.grid100,1)} kWh/100 km, contre ${f(D.kwh100,1)} au volant.`;$('bt').innerHTML='<tr><th>Poste</th><th>kWh</th><th>Part</th></tr>'+PARTS.map(p=>`<tr><td>${p[0]}</td><td>${f(p[1],0)}</td><td>${f(p[1]/b.grid*100,0)} %</td></tr>`).join('')}else $('bilc').remove();
+if(D.range&&D.range.length){$('rg').innerHTML='<tr><th>Niveau</th><th>Affichée</th><th>Réelle</th><th>Écart</th></tr>'+D.range.map(x=>`<tr><td>${x[0]} %</td><td>${f(x[1],0)} km</td><td>${f(x[2],0)} km</td><td>${x[1]>=x[2]?'+':''}${f((x[1]/x[2]-1)*100,0)} %</td></tr>`).join('');const r0=D.range[0];$('rgn').textContent=Math.abs(r0[1]/r0[2]-1)<.05?'L’affichage de la voiture colle à ta conduite réelle.':(r0[1]>r0[2]?'L’affichage est plus optimiste que ta consommation réelle.':'L’affichage est plus prudent que ta consommation réelle.')}else $('rgc').remove();
+if(D.style){const s=D.style;$('st').innerHTML=R(f(s.acc80),'appuis de pédale à 80 % ou plus')+(s.acc_g!=null?R(f(s.acc_g),'accélérations fortes (plus de 0,3 g)')+R(f(s.dec_g),'décélérations fortes (plus de 0,3 g)'):'')+R(f(s.brk100),'freinages à la pédale pour 100 km')+R(`${f(s.short_n)} (${f(s.short_share)} %)`,'trajets de moins de 5 km')+R(s.short_c!=null&&s.long_c!=null?`${f(s.short_c,1)} vs ${f(s.long_c,1)}`:'–','kWh/100 km : trajets courts vs longs')}else $('stc').remove();
+if(D.grid_half){const hs=D.cost&&D.cost.hc_slots,p=D.plein;$('ghp').textContent=hs?'kWh à la prise à domicile par demi-heure. Bleu : heures creuses, ambre : heures pleines.':'kWh à la prise à domicile par demi-heure.';$('pl').innerHTML=(p?R(`${p.n_full} / ${p.n_dep}`,'départs précédés d’une batterie à 99 % ou plus')+(p.wait_avg!=null?R(f(p.wait_avg,1)+' h','attente moyenne à 99 % ou plus avant le départ')+R(f(p.wait_max,0)+' h','attente maximale'):''):'')+(D.cost&&D.cost.hc_share!=null?R(f(D.cost.hc_share,0)+' %','de la recharge en heures creuses'):'')}else $('ghc').remove();
+if(D.health){const h=D.health;$('hk').innerHTML=(D.cap?R('≈ '+D.cap+' kWh','capacité utile estimée'):'')+(h.dt_med!=null?R(f(h.dt_med,1)+' °C','écart médian entre cellule la plus chaude et la plus froide')+R(f(h.dt_max,0)+' °C','écart maximal (99ᵉ centile)'):'');if(!h.cap_sess.length)$('cap').parentNode.remove()}else $('hc').remove();
+if(D.tyre_alert){const a=D.tyre_alert;$('tya').textContent=a.flag?`À vérifier : écart de ${f(a.gap,2)} bar entre deux roues, ou une roue perd de la pression plus vite que les autres.`:`Écart maximal entre roues : ${f(a.gap,2)} bar. Aucune roue ne perd de pression plus vite que les autres.`}
+const H=(D.hist||[]).concat([{l:D.period[1].slice(6)+'-'+D.period[1].slice(3,5),km:D.km,c:D.kwh100,cap:D.cap,stby:D.stby_kw,cost100:D.cost?D.cost.per100:null}]);
+if(H.length>=2){$('histt').innerHTML='<tr><th>Mois</th><th>km</th><th>kWh/100 km</th><th>€/100 km</th><th>Veille kWh/j</th><th>Capacité</th></tr>'+H.map(x=>`<tr><td>${x.l}</td><td>${f(x.km,0)}</td><td>${f(x.c,1)}</td><td>${x.cost100!=null?f(x.cost100,2):'–'}</td><td>${x.stby!=null?f(x.stby*24,1):'–'}</td><td>${x.cap?x.cap+' kWh':'–'}</td></tr>`).join('')}else $('histc').innerHTML='<div class="c"><p>Pas encore d’historique. Garde le fichier data_AAAA-MM.json de chaque mois dans un même dossier : les mois précédents apparaîtront ici.</p></div>';
+let ch=[];
+function build(){ch.forEach(c=>c.destroy());ch=[];
+ const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
+ Chart.defaults.font.family="Figtree,system-ui,sans-serif";Chart.defaults.color=g('--mu');Chart.defaults.borderColor=g('--ln');
+ const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},interaction:{mode:'index',intersect:false}};
+ const mk=(id,cfg)=>ch.push(new Chart($(id),cfg));
+ mk('soc',{data:{labels:D.soc.t,datasets:[{type:'bar',data:D.soc.ch.map(x=>x*100),backgroundColor:g('--gr'),barPercentage:1,categoryPercentage:1,yAxisID:'y',order:2},{type:'line',label:'Batterie (%)',data:D.soc.v,borderColor:g('--pe'),backgroundColor:g('--pe')+'33',fill:true,pointRadius:0,tension:.25,borderWidth:2,order:1}]},options:{...base,scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}},x:{ticks:{maxTicksLimit:8,callback:function(v){return this.getLabelForValue(v).split(' ')[0]}},grid:{display:false}}},plugins:{legend:{display:false},tooltip:{filter:i=>i.datasetIndex==1}}}});
+ mk('day',{data:{labels:D.daily.d,datasets:[{type:'bar',label:'km',data:D.daily.km,backgroundColor:g('--pe'),borderRadius:3,yAxisID:'y'},{type:'line',label:'kWh/100 km',data:D.daily.c,borderColor:g('--am'),backgroundColor:g('--am'),pointRadius:2,borderWidth:2,spanGaps:true,yAxisID:'y1'}]},options:{...base,scales:{y:{title:{display:true,text:'km'}},y1:{position:'right',suggestedMin:10,suggestedMax:30,grid:{display:false},title:{display:true,text:'kWh/100 km'}},x:{ticks:{maxTicksLimit:10},grid:{display:false}}},plugins:{legend:{display:true,labels:{boxWidth:10}}}}});
+ mk('spd',{type:'bar',data:{labels:D.bins.l,datasets:[{data:D.bins.c,backgroundColor:D.bins.c.map(v=>v>19?g('--co'):v>15?g('--am'):g('--mi')),borderRadius:4}]},options:{...base,scales:{y:{min:0},x:{grid:{display:false}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${f(c.raw,1)} kWh/100 km · ${D.bins.share[c.dataIndex]} % des km`}}}}});
+ mk('hr',{type:'line',data:{labels:[...Array(24).keys()].map(h=>h+'h'),datasets:[{label:'Semaine',data:D.hours_wd,borderColor:g('--pe'),backgroundColor:g('--pe')+'22',fill:true,pointRadius:0,tension:.3,borderWidth:2},{label:'Week-end',data:D.hours_we,borderColor:g('--am'),pointRadius:0,tension:.3,borderWidth:2}]},options:{...base,scales:{x:{ticks:{maxTicksLimit:8},grid:{display:false}},y:{beginAtZero:true,title:{display:true,text:'km'}}},plugins:{legend:{display:true,labels:{boxWidth:10}}}}});
+ if(D.dc)mk('dc',{type:'line',data:{labels:D.dc.soc.map(s=>s+'%'),datasets:[{label:'Puissance (kW)',data:D.dc.p,borderColor:g('--am'),backgroundColor:g('--am')+'33',fill:true,pointRadius:0,tension:.3,borderWidth:2,yAxisID:'y'},{label:'Temp. batterie (°C)',data:D.dc.t,borderColor:g('--co'),pointRadius:0,borderWidth:1.5,borderDash:[4,3],yAxisID:'y1'}]},options:{...base,scales:{x:{ticks:{maxTicksLimit:8},grid:{display:false},title:{display:true,text:'niveau de batterie'}},y:{beginAtZero:true,title:{display:true,text:'kW'}},y1:{position:'right',suggestedMin:15,suggestedMax:50,grid:{display:false},title:{display:true,text:'°C'}}},plugins:{legend:{display:true,labels:{boxWidth:10}}}}});
+ const cl=[g('--pe'),g('--am'),g('--mi'),g('--co')];
+ mk('ty',{type:'line',data:{labels:D.tyre.d,datasets:[['fl','Avant G'],['fr','Avant D'],['rl','Arrière G'],['rr','Arrière D']].map(([k,l],i)=>({label:l,data:D.tyre[k],borderColor:cl[i],pointRadius:0,borderWidth:2,tension:.2,spanGaps:true}))},options:{...base,scales:{y:{suggestedMin:2.2,suggestedMax:2.9},x:{ticks:{maxTicksLimit:8},grid:{display:false}}},plugins:{legend:{display:true,labels:{boxWidth:10}}}}});
+ if(PARTS)mk('bil',{type:'bar',data:{labels:[''],datasets:PARTS.map((p,i)=>({label:p[0],data:[Math.max(p[1],0)],backgroundColor:[g('--pe'),g('--am'),g('--co'),g('--mu')][i]}))},options:{...base,indexAxis:'y',scales:{x:{stacked:true,title:{display:true,text:'kWh'}},y:{stacked:true,display:false}},plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10}}}}});
+ if(D.grid_half){const hs=D.cost&&D.cost.hc_slots;mk('gh',{type:'bar',data:{labels:D.grid_half.map((_,i)=>Math.floor(i/2)+'h'+(i%2?'30':'')),datasets:[{data:D.grid_half,backgroundColor:D.grid_half.map((_,i)=>hs&&!hs[i]?g('--am'):g('--pe')),borderRadius:2}]},options:{...base,scales:{x:{ticks:{maxTicksLimit:12},grid:{display:false}},y:{beginAtZero:true,title:{display:true,text:'kWh'}}}}})}
+ if(D.health&&D.health.cap_sess.length)mk('cap',{type:'line',data:{labels:D.health.cap_sess.map(x=>x[0]),datasets:[{label:'Par recharge',data:D.health.cap_sess.map(x=>x[1]),borderColor:g('--pe'),backgroundColor:g('--pe'),pointRadius:3,showLine:false},{label:'Médiane',data:D.health.cap_sess.map(()=>D.cap),borderColor:g('--am'),pointRadius:0,borderWidth:2}]},options:{...base,scales:{y:{suggestedMin:70,suggestedMax:100,title:{display:true,text:'kWh'}},x:{grid:{display:false}}},plugins:{legend:{display:true,labels:{boxWidth:10}}}}});
+ if(H.length>=2){mk('h1',{data:{labels:H.map(x=>x.l),datasets:[{type:'bar',label:'km',data:H.map(x=>x.km),backgroundColor:g('--pe'),borderRadius:3,yAxisID:'y'},{type:'line',label:'kWh/100 km',data:H.map(x=>x.c),borderColor:g('--am'),backgroundColor:g('--am'),pointRadius:3,borderWidth:2,yAxisID:'y1'}]},options:{...base,scales:{y:{beginAtZero:true,title:{display:true,text:'km'}},y1:{position:'right',suggestedMin:10,suggestedMax:25,grid:{display:false},title:{display:true,text:'kWh/100 km'}},x:{grid:{display:false}}},plugins:{legend:{display:true,labels:{boxWidth:10}}}}});
+ mk('h2',{type:'line',data:{labels:H.map(x=>x.l),datasets:[{label:'Capacité utile (kWh)',data:H.map(x=>x.cap||null),borderColor:g('--pe'),backgroundColor:g('--pe'),pointRadius:3,borderWidth:2,yAxisID:'y'},{label:'Veille (kWh/jour)',data:H.map(x=>x.stby!=null?x.stby*24:null),borderColor:g('--co'),backgroundColor:g('--co'),pointRadius:3,borderWidth:2,yAxisID:'y1'}]},options:{...base,scales:{y:{suggestedMin:70,suggestedMax:100,title:{display:true,text:'kWh'}},y1:{position:'right',beginAtZero:true,grid:{display:false},title:{display:true,text:'kWh/jour'}},x:{grid:{display:false}}},plugins:{legend:{display:true,labels:{boxWidth:10}}}}})}
+}
+build();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',build);
+</script></body></html>

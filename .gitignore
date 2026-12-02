@@ -1,0 +1,9 @@
+# Aucune donnée personnelle dans ce dépôt
+*.csv
+*.zip
+data_*.json
+xpeng_*.html
+!xpeng-monthly-report/assets/template.html
+__pycache__/
+*.pyc
+.DS_Store
