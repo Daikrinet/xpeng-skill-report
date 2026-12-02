@@ -24,6 +24,8 @@ Pars du principe que l’utilisateur n’est pas technique : phrases simples, pa
 
 ## Étapes
 
+> **Chemins.** Les commandes ci-dessous utilisent les chemins de l'application Claude (`/mnt/skills/user/xpeng-monthly-report/`, `/mnt/user-data/...`). Dans Claude Code ou si ces dossiers n'existent pas, utilise le dossier réel du skill (par exemple `~/.claude/skills/xpeng-monthly-report/scripts/`), lis les CSV là où l'utilisateur les a mis et écris les résultats dans le dossier courant ; le staging des fichiers (étape 1) et `device_commit_files` (étape 4) ne servent alors à rien.
+
 0. **Tarif d’électricité (recommandé).** Si un outil de mémoire est disponible, cherche d’abord le tarif de l’utilisateur (par exemple `/topics/electricite.md`) et réutilise-le sans le redemander. Sinon, pose ces questions pendant que tu commences le staging, en expliquant où trouver la réponse (sur la facture ou dans l’espace client du fournisseur, lignes « kWh heures creuses » et « kWh heures pleines », prix TTC) :
    - la **plage d’heures creuses** (ex. 22h30-06h30) ;
    - le **prix du kWh en heures creuses** et le **prix du kWh en heures pleines**, en €/kWh TTC ;

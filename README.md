@@ -38,11 +38,32 @@ Xpeng fournit les données de votre véhicule sur demande (Data Act européen) :
 Il faut les 3 familles de fichiers (avec leurs éventuels `_part1`, `_part2`) :
 `..._driving_operation_di`, `..._driving_power_energy_di`, `..._driving_status_di`.
 
-## 2. Installer le skill dans Claude
+## 2. Installer le skill
 
-1. Compressez le dossier `xpeng-monthly-report/` en `.zip`.
-2. Importez-le comme skill depuis les réglages de Claude (section Skills).
-3. Dans une conversation, joignez vos fichiers ou indiquez le dossier qui les contient, puis demandez par exemple : « Fais-moi le bilan mensuel de ma Xpeng ».
+Le skill est le dossier `xpeng-monthly-report/` (il contient `SKILL.md`, les scripts et le modèle de page). Prérequis dans tous les cas : Python 3.9+ avec `pandas` et `numpy`, ou l'exécution de code activée dans Claude.
+
+### Claude Desktop (et claude.ai)
+
+1. Téléchargez ce dépôt (bouton **Code → Download ZIP**) ou clonez-le.
+2. Compressez le dossier `xpeng-monthly-report/` en `xpeng-monthly-report.zip`. Le `SKILL.md` doit se trouver **dans** ce dossier, au premier niveau du zip.
+3. Dans Claude : **Réglages → Capacités** (ou **Customize**), activez l'exécution de code si besoin, puis section **Skills → Importer un skill** et choisissez le zip. L'intitulé exact des menus varie selon la version de l'application.
+4. Ouvrez une nouvelle conversation, joignez vos fichiers CSV (ou indiquez le dossier qui les contient si vous utilisez l'app de bureau) et demandez : « Fais-moi le bilan mensuel de ma Xpeng ».
+
+### Claude Code (terminal)
+
+1. Installez les dépendances : `pip install pandas numpy`.
+2. Copiez le dossier dans vos skills personnels (disponible dans tous vos projets) :
+   ```bash
+   git clone https://github.com/Daikrinet/xpeng-skill-report.git
+   mkdir -p ~/.claude/skills
+   cp -r xpeng-skill-report/xpeng-monthly-report ~/.claude/skills/
+   ```
+   Pour un seul projet, copiez-le plutôt dans `.claude/skills/` à la racine du projet.
+3. Lancez `claude` depuis le dossier qui contient vos CSV (ou indiquez leur chemin), puis demandez : « Fais-moi le bilan mensuel de ma Xpeng » ou tapez `/xpeng-monthly-report`.
+
+Le skill a été conçu et testé dans Claude (Desktop/web). Dans Claude Code, il doit fonctionner de la même façon, mais ce n'est pas encore vérifié : si un chemin ne correspond pas, ouvrez une issue.
+
+### Ensuite
 
 Le skill vous guide : il demande où sont vos fichiers, votre tarif d'électricité (plage d'heures creuses, prix du kWh en creuses et en pleines) et, s'il y en a, le prix payé aux bornes publiques.
 
