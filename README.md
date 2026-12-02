@@ -41,6 +41,8 @@ Il faut les 3 familles de fichiers (avec leurs éventuels `_part1`, `_part2`) :
 
 Le skill vous guide : il demande où sont vos fichiers, votre tarif d'électricité (plage d'heures creuses, prix du kWh en creuses et en pleines) et, s'il y en a, le prix payé aux bornes publiques.
 
+> **Script seul ou skill ?** Le script produit les chiffres et le tableau de bord (règles fixes). Le skill ajoute ce qu'un script ne fait pas : accompagner un débutant, mémoriser le tarif, puis **interpréter** les résultats (croiser les indicateurs, proposer des hypothèses concurrentes, suggérer une action) et répondre à vos questions de suivi.
+
 ## Sans Claude : en ligne de commande
 
 Python 3.9+ avec `pandas` et `numpy` :

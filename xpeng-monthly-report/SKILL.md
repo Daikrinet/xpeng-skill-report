@@ -40,7 +40,13 @@ Pars du principe que l’utilisateur n’est pas technique : phrases simples, pa
    Elle écrit `xpeng_AAAA-MM.html` + `data_AAAA-MM.json` et affiche un résumé d’environ 15 lignes. Les heures creuses sont arrondies à la demi-heure (début vers le bas, fin vers le haut).
    - **Domicile ou borne publique.** Une recharge est « à domicile » si sa puissance maximale ne dépasse pas 7,4 kW ; au-delà, c’est une borne publique (rapide ou AC puissante), facturée à part. Si le résumé contient une ligne PUBLIQUE, demande à l’utilisateur ce qu’il a payé (le total en € s’il le connaît, sinon le prix moyen au kWh) et relance avec `--from-json … --public-eur X` ou `--public-price X` (redonne aussi le tarif domicile). S’il a chez lui une borne plus puissante (11 ou 22 kW triphasé), relance l’analyse complète avec `--home-max-kw 11` (ou 22). Sans prix public, ces recharges sont signalées à part et exclues du total. Si le tarif arrive après le premier lancement, ne refais pas l’analyse : `python .../run.py x /mnt/user-data/outputs --from-json <data_AAAA-MM.json> --hist … --price …` (quelques secondes ; redonne aussi le tarif domicile).
 4. **Livrer.** Si l’ordinateur est lié : `device_commit_files` des 2 fichiers dans le dossier du mois, puis envoie le HTML (aperçu intégré). Sinon envoie les 2 fichiers.
-5. **Répondre** en français, concis et précis : un petit tableau de chiffres clés avec les écarts, 2 à 3 constats tirés du résumé, les limites utiles, puis une piste d’action ou une question qui fait réfléchir.
+5. **Interpréter (c'est la valeur ajoutée par rapport au script seul).** Le script calcule, il ne raisonne pas : ses « insights » sont des règles fixes. Avant de répondre, relie les chiffres du résumé entre eux (sans relire le JSON ni relancer de calcul) :
+   - choisis les 2 ou 3 signaux les plus marquants : écart fort avec le mois précédent, valeur atypique, ou deux indicateurs qui s'expliquent mutuellement ;
+   - pour chacun, pose **2 hypothèses concurrentes au minimum** et dis ce qui permettrait de les départager, avec le niveau de certitude (« probable », « à vérifier ») ; ne présente jamais une hypothèse comme un fait ;
+   - croisements utiles : veille élevée × trajets courts × préchauffage branché ; consommation × température batterie × part de vitesse > 110 km/h ; coût au 100 km × part d'heures creuses × recharge publique ; autonomie réelle vs affichée × consommation du mois ; pente d'un pneu vs écart de pression ;
+   - termine par **une action concrète et mesurable** pour le mois suivant (ce qu'on change, ce qu'on regarde dans le prochain rapport).
+   Si l'utilisateur a un historique, compare à ses propres mois, jamais à une valeur « normale » inventée.
+6. **Répondre** en français, concis et précis : un petit tableau de chiffres clés avec les écarts, les constats de l'étape 5 (hypothèses incluses), les limites utiles, puis une question qui fait réfléchir.
 
 ## À ne pas faire (coûte des tokens pour rien)
 
