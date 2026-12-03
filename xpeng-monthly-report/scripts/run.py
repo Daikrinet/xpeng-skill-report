@@ -32,8 +32,9 @@ if g and home_ok:
     if pub.get('n', 0) > 0:
         pe = A.public_eur if A.public_eur is not None else (pk * A.public_price if A.public_price is not None else None)
     total = eur + (pe or 0)
+    kmh = D['km'] * tot / (tot + pk) if (tot + pk) > 0 else D['km']   # km estimés faits avec l'énergie du domicile (au prorata des kWh)
     D['cost'] = {'eur': round(total, 1), 'home_eur': round(eur, 1), 'pub_eur': None if pe is None else round(pe, 1), 'kwh': round(tot + pk),
-                 'home_kwh': round(tot), 'pub_kwh': round(pk), 'per100': round(total / D['km'] * 100, 2), 'avg': round(eur / tot, 4) if tot else None,
+                 'home_kwh': round(tot), 'pub_kwh': round(pk), 'per100': round(eur / kmh * 100, 2), 'total100': None if pe is None else round(total / D['km'] * 100, 2), 'km_home': round(kmh), 'avg': round(eur / tot, 4) if tot else None,
                  'pub_avg': round(pe / pk, 4) if pe is not None and pk else None, 'pub_missing': bool(pub.get('n', 0) > 0 and pe is None),
                  'hc_share': None if hcs is None else round(hcs, 0), 'hc_slots': slots}
 dd, mm, yy = D['period'][1].split('/'); lab = f'{yy}-{mm}'
@@ -73,8 +74,8 @@ if D['dc']: print(f"DC {D['dc']['date']}: {D['dc']['s0']}→{D['dc']['s1']}% en 
 print(f"BATTERIE soc médian {v('soc_med','%')} | ≥95% {v('soc_ge95','%')} du temps | ≥99% {D['soc_ge99']}% | veille {D['stby_kw']} kW ({D['stby_kw']*24:.1f} kWh/j)")
 C = D.get('cost'); Pu = D.get('public') or {}
 if C:
-    print(f"COUT total {C['eur']} € ({C['per100']} €/100 km) | domicile {C['home_eur']} € pour {C['home_kwh']} kWh, prix moyen {C['avg']*100:.1f} c€/kWh" + (f", {C['hc_share']:.0f}% en heures creuses" if C['hc_share'] is not None else "")
-          + (f" | publique {C['pub_eur']} € pour {C['pub_kwh']} kWh" if C['pub_eur'] is not None else (f" | publique {C['pub_kwh']} kWh, PRIX INCONNU (hors total)" if C['pub_missing'] else "")))
+    print(f"COUT domicile {C['home_eur']} € = {C['per100']} €/100 km (estimé sur ~{C['km_home']} km faits avec l'énergie du domicile) pour {C['home_kwh']} kWh, prix moyen {C['avg']*100:.1f} c€/kWh" + (f", {C['hc_share']:.0f}% en heures creuses" if C['hc_share'] is not None else "")
+          + (f" | publique {C['pub_eur']} € pour {C['pub_kwh']} kWh (total {C['eur']} € = {C['total100']} €/100 km)" if C['pub_eur'] is not None else (f" | publique {C['pub_kwh']} kWh, prix non renseigné : non compté (optionnel)" if C['pub_missing'] else "")))
 if Pu.get('n'): print(f"PUBLIQUE {Pu['n']} recharge(s) au-dessus de {Pu['home_max_kw']} kW : {Pu['kwh_grid']} kWh, pic {Pu['pmax']} kW")
 print(f"PNEUS bar {D['tyre_last']} | records {D['pmax']} kW, récup {D['regmax']} kW, {D['torq']} Nm")
 B = D.get('bilan')
