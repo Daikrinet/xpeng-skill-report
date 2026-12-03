@@ -35,6 +35,28 @@ Un rapport complet est fourni dans [`docs/demo/rapport_demo.html`](docs/demo/rap
 
 Xpeng fournit les données de votre véhicule sur demande (Data Act européen) : <https://www.xpeng.com/fr/data-act/>
 
+### Pas à pas
+
+1. Ouvrez la page ci-dessus, cliquez sur **« Get my data »** et connectez-vous avec votre compte Xpeng.
+2. Dans le centre de données, repérez votre véhicule, puis sous **« Download my vehicle data »** cliquez sur **« Go to download »**.
+3. **Sélectionnez toutes les catégories de données** (« Select all ») : une sélection partielle donne un export incomplet.
+4. Choisissez la période : **30 jours** (le maximum). Les données vont jusqu'à la veille.
+5. Envoyez la demande. Elle apparaît dans « Recent activity » avec le statut « Processing » ; le bouton **« Download »** apparaît en général au bout de quelques minutes.
+6. Téléchargez le ZIP (nom du type `DA2026…`, environ 10 à 20 Mo). Décompressez-le sans renommer les fichiers : leurs noms indiquent le type de données et la partie.
+
+### À savoir
+
+- **Le lien de téléchargement expire 7 jours** après la demande.
+- **Une demande couvre au maximum les 30 derniers jours** : ce qui sort de cette fenêtre ne peut plus être demandé. Pour un historique continu, refaites une demande **chaque mois**.
+- Il n'y a pas de limite au nombre de demandes.
+- Si la demande reste en « Processing » plusieurs jours, contactez le support : `eu.data.support@xpeng.com` (indiquez la date et l'heure de la demande).
+- Les données sont des signaux bruts (environ un par seconde) : **pas de GPS, pas de liste de trajets ni de recharges**. Le skill les reconstitue à partir des signaux.
+- Un mois décompressé pèse environ 340 Mo. Un fichier est limité à un million de lignes, d'où les suffixes `_part1`, `_part2`, etc.
+
+Source de la procédure : le [guide de LogbooX](https://logboox.app/guides/request-xpeng-data), site tiers non affilié à Xpeng. L'interface peut évoluer : en cas de doute, fiez-vous au site officiel.
+
+### Les fichiers attendus
+
 Il faut les 3 familles de fichiers (avec leurs éventuels `_part1`, `_part2`) :
 `..._driving_operation_di`, `..._driving_power_energy_di`, `..._driving_status_di`.
 
