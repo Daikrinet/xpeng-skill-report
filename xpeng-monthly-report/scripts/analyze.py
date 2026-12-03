@@ -155,8 +155,14 @@ def extras(m, T, C, D):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('folder'); ap.add_argument('out')
     ap.add_argument('--tz', default='Europe/Paris'); ap.add_argument('--vin'); ap.add_argument('--prev'); ap.add_argument('--home-max-kw', type=float, default=7.4)
+    ap.add_argument('--month', help='limite l\'analyse à un mois civil AAAA-MM (heure locale) ; le dossier peut en contenir davantage')
     A = ap.parse_args()
     m, vin = load(A.folder, A.vin); m = clean(m, A.tz)
+    if A.month:
+        try: start = pd.Timestamp(A.month + '-01', tz=A.tz)
+        except ValueError: sys.exit(f'--month attend AAAA-MM, reçu : {A.month}')
+        m = m[(m.ltime >= start) & (m.ltime < start + pd.offsets.MonthBegin(1))].reset_index(drop=True)
+        if m.empty: sys.exit(f'Aucune donnée pour {A.month} dans ce dossier.')
     T = trips(m); C = sessions(m); D = {'vin': vin[-6:]}
     D['n_precond'] = 0; D['precond_kwh'] = 0
     if len(C):
