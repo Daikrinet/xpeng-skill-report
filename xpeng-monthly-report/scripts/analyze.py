@@ -165,6 +165,9 @@ def main():
         C['pub'] = C.pmax > A.home_max_kw
     if T.empty: sys.exit('Aucun trajet détecté.')
     D['period'] = [m.ltime.iloc[0].strftime('%d/%m/%Y'), m.ltime.iloc[-1].strftime('%d/%m/%Y')]
+    if 'cdcu_totalodometer' in m:  # compteur total (km) : valeurs début/fin de période
+        od = pd.to_numeric(m.cdcu_totalodometer, errors='coerce'); od = od[od > 0]
+        if len(od): D['odo'] = r(od.max(), 0); D['odo_start'] = r(od.min(), 0)
     D['km'] = r(T.dist.sum(), 0); D['trips'] = len(T); D['hours'] = r(T.dur.sum() / 60)
     D['kwh100'] = r(T.kwh.sum() / T.dist.sum() * 100); D['regen_share'] = r(T.regen.sum() / T.pos.sum() * 100, 0)
     D['vavg'] = r(T.dist.sum() / (T.dur.sum() / 60), 0); D['vmax'] = r(m.spd.max(), 0); D['med_trip'] = r(T.dist.median())

@@ -43,7 +43,7 @@ th{position:sticky;top:0;background:var(--sf);color:var(--mu);font-weight:600}
 <p class="sub" id="per"></p>
 <section class="hero">
  <div class="top"><div class="big" id="km"></div>
- <div class="kp"><span><b id="k1"></b>trajets</span><span><b id="k2"></b>au volant</span><span><b id="k3"></b>vitesse moyenne</span><span><b id="k4"></b>trajet le plus long</span></div></div>
+ <div class="kp"><span><b id="k1"></b>trajets</span><span><b id="k2"></b>au volant</span><span><b id="k3"></b>vitesse moyenne</span><span><b id="k4"></b>trajet le plus long</span><span id="kodo" hidden><b id="k5"></b>km au compteur</span></div></div>
  <div class="cv"><canvas id="soc"></canvas></div>
  <p class="sub" style="font-size:13px;margin-top:8px">Niveau de batterie toutes les 3 h. Les bandes grises marquent les périodes de recharge.</p>
 </section>
@@ -87,7 +87,7 @@ const f=(x,n=0)=>Number(x).toLocaleString('fr-FR',{minimumFractionDigits:n,maxim
 const $=id=>document.getElementById(id);
 $('per').textContent=`Du ${D.period[0]} au ${D.period[1]} · ${D.days} jours, ${D.active_days} jours de route`;
 $('km').innerHTML=f(D.km)+'<small>km</small>';
-$('k1').textContent=D.trips;$('k2').textContent=f(D.hours,0)+' h';$('k3').textContent=D.vavg+' km/h';$('k4').textContent=D.long[0]+' km';
+$('k1').textContent=D.trips;$('k2').textContent=f(D.hours,0)+' h';$('k3').textContent=D.vavg+' km/h';$('k4').textContent=D.long[0]+' km';if(D.odo){$('k5').textContent=f(D.odo,0);$('kodo').hidden=false;}
 const dl=(k,d=1)=>{if(!D.prev||D.prev[k]==null)return '';const x=D[k]-D.prev[k];return ` <small style="color:var(--mu)">(${x>=0?'+':''}${f(x,Math.abs(x)>=10?0:d)} vs mois préc.)</small>`};
 const K=(v,u,l,c='',k)=>`<div class="k ${c}"><div class="v">${v}<small> ${u}</small></div><div class="l">${l}${k?dl(k):''}</div></div>`;
 const CHM=D.chem==='NMC'?'Ta batterie est de type NMC : viser 80 à 90 % au quotidien la ménage davantage.':'Si ta batterie est de type NMC, viser 80 à 90 % au quotidien la ménage davantage.';
