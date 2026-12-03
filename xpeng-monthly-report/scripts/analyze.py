@@ -192,6 +192,14 @@ def main():
     dd = dd.reindex(days); dd['c'] = dd.kwh / dd.km * 100
     D['days'] = len(days); D['active_days'] = int((dd.km > 0).sum())
     D['daily'] = {'d': [x[8:] + '/' + x[5:7] for x in days], 'km': [r(x, 0) if x == x else 0 for x in dd.km], 'c': [r(x) if x == x else None for x in dd.c]}
+    # lignes quotidiennes pour l'historique consolidé : [date, km, kWh net, trajets, kWh de veille, partiel]
+    gd = T.groupby('d').agg(km=('dist', 'sum'), kwh=('kwh', 'sum'), n=('dist', 'size')).reindex(days)
+    act = (m.gear != 4) | (m.chg > 0)   # même définition que la veille globale (stby_kw)
+    sb = (m.P0.where(~act, 0) / 3600).groupby(m.ltime.dt.strftime('%Y-%m-%d')).sum().reindex(days)
+    first_partial = m.ltime.iloc[0].hour >= 1; last_partial = m.ltime.iloc[-1].hour < 23   # jour tronqué aux bords de l'export
+    D['dayrows'] = [[d, r(row.km, 1) if row.km == row.km else 0, r(row.kwh, 2) if row.kwh == row.kwh else 0, int(row.n) if row.n == row.n else 0,
+                     r(sb.iloc[i], 2) if sb.iloc[i] == sb.iloc[i] else 0, int((i == 0 and first_partial) or (i == len(days) - 1 and last_partial))]
+                    for i, (d, row) in enumerate(gd.iterrows())]
     # vitesses
     mv = m[m.spd0 > 1]; bins = [1, 30, 50, 70, 90, 110, 300]; lab = ['<30', '30-50', '50-70', '70-90', '90-110', '>110']
     g = mv.groupby(pd.cut(mv.spd0, bins, labels=lab, right=False), observed=False).agg(km=('spd0', lambda s: s.sum() / 3600), kwh=('P0', lambda s: s.sum() / 3600))
@@ -232,6 +240,8 @@ def main():
     slot = m.ltime.dt.hour * 2 + (m.ltime.dt.minute >= 30).astype(int)
     gh = m.chg.where(~pub).fillna(0).groupby(slot).sum() / 3600
     D['grid_half'] = [r(gh.get(i, 0), 3) for i in range(48)]
+    gdm = (m.chg.where(~pub).fillna(0) / 3600).groupby([m.ltime.dt.strftime('%Y-%m-%d'), slot]).sum().unstack(fill_value=0).reindex(columns=range(48), fill_value=0)
+    D['grid_day'] = {d: [r(v, 3) for v in row] for d, row in gdm.iterrows() if row.sum() > 0}
     gp = m.chg.where(pub).fillna(0).groupby(slot).sum() / 3600
     D['grid_half_pub'] = [r(gp.get(i, 0), 3) for i in range(48)]
     D['public'] = {'n': int(len(P_)), 'kwh_grid': r(P_.kwh_grid.sum()) if len(P_) else 0, 'kwh_batt': r(P_.kwh_batt.sum()) if len(P_) else 0,
