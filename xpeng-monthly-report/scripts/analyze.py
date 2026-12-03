@@ -155,9 +155,12 @@ def extras(m, T, C, D):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('folder'); ap.add_argument('out')
     ap.add_argument('--tz', default='Europe/Paris'); ap.add_argument('--vin'); ap.add_argument('--prev'); ap.add_argument('--home-max-kw', type=float, default=7.4)
+    ap.add_argument('--last-days', type=int, help='ne garde que les N derniers jours des données (fenêtre glissante)')
     ap.add_argument('--month', help='limite l\'analyse à un mois civil AAAA-MM (heure locale) ; le dossier peut en contenir davantage')
     A = ap.parse_args()
     m, vin = load(A.folder, A.vin); m = clean(m, A.tz)
+    if A.last_days:
+        m = m[m.ltime > m.ltime.max() - pd.Timedelta(days=A.last_days)].reset_index(drop=True)
     if A.month:
         try: start = pd.Timestamp(A.month + '-01', tz=A.tz)
         except ValueError: sys.exit(f'--month attend AAAA-MM, reçu : {A.month}')

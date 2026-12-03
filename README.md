@@ -100,7 +100,7 @@ python xpeng-monthly-report/scripts/run.py <dossier_des_csv> <dossier_de_sortie>
 
 Avec [uv](https://docs.astral.sh/uv/), pas besoin d'installer `pandas` ni `numpy` : les dépendances sont déclarées dans les scripts, il suffit de remplacer `python` par `uv run` (`uv run xpeng-monthly-report/scripts/run.py …`).
 
-Cela produit `xpeng_AAAA-MM.html` (le tableau de bord, qui charge Chart.js depuis un CDN : connexion internet nécessaire pour voir les graphiques) et `data_AAAA-MM.json` (à conserver pour comparer le mois suivant). Options : `--month AAAA-MM` (limite l'analyse à un mois civil), `--price` (prix unique), `--public-price` ou `--public-eur` (bornes publiques), `--home-max-kw` (seuil domicile, 7,4 par défaut), `--tz`, `--vin`.
+Cela produit `xpeng_AAAA-MM.html` (le tableau de bord, qui charge Chart.js depuis un CDN : connexion internet nécessaire pour voir les graphiques) et `data_AAAA-MM.json` (à conserver pour comparer le mois suivant). Options : `--last-days 30` (fenêtre glissante : ne garde que les 30 derniers jours), `--month AAAA-MM` (limite l'analyse à un mois civil), `--price` (prix unique), `--public-price` ou `--public-eur` (bornes publiques), `--home-max-kw` (seuil domicile, 7,4 par défaut), `--tz`, `--vin`.
 
 Les signaux utilisés sont décrits dans [docs/COLONNES.md](docs/COLONNES.md).
 
