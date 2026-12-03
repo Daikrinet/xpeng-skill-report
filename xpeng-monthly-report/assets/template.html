@@ -31,6 +31,7 @@ h1{font-size:clamp(26px,5vw,38px);line-height:1.1}h2{font-size:20px;margin:36px 
 .cv{position:relative;height:230px}.hero .cv{height:200px;margin-top:14px}
 .ins{display:grid;gap:10px}.ins div{background:var(--sf);border:1px solid var(--ln);border-left:4px solid var(--pe);border-radius:10px;padding:12px 14px}
 .ins .w{border-left-color:var(--co)}.ins .g{border-left-color:var(--mi)}.ins .a{border-left-color:var(--am)}.ins b{display:block}
+.cards.r57{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}@media(max-width:900px){.cards.r57{grid-template-columns:1fr}}
 .tw{overflow-x:auto;max-height:380px;overflow-y:auto}table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
 th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}th:first-child,td:first-child{text-align:left}
 th{position:sticky;top:0;background:var(--sf);color:var(--mu);font-weight:600}
@@ -65,7 +66,7 @@ th{position:sticky;top:0;background:var(--sf);color:var(--mu);font-weight:600}
 
 <div class="cards" style="margin-top:12px"><div class="c" id="stc"><h3>Style de conduite</h3><p>Événements relevés par les capteurs sur le mois.</p><div class="grid" id="st" style="margin:0"></div></div></div>
 <h2>Recharge</h2>
-<div class="cards">
+<div class="cards r57">
  <div class="c" id="dccard"><h3>Recharge rapide du <span id="dcd"></span></h3><p id="dcp"></p><div class="cv"><canvas id="dc"></canvas></div></div>
  <div class="c"><h3>Toutes les recharges</h3><p id="sp"></p><div class="tw"><table id="sess"></table></div></div>
 </div>
