@@ -73,7 +73,7 @@ Le skill est le dossier `xpeng-monthly-report/` (il contient `SKILL.md`, les scr
 
 ### Ensuite
 
-Le skill vous guide : il demande où sont vos fichiers, votre tarif d'électricité (plage d'heures creuses, prix du kWh en creuses et en pleines) et, si vous le souhaitez, ce que vous avez payé aux bornes publiques (facultatif).
+Le skill vous guide : il demande où sont vos fichiers, votre tarif d'électricité (plage d'heures creuses, prix du kWh en creuses et en pleines) et, si vous le souhaitez, ce que vous avez payé aux bornes publiques (facultatif). Il peut aussi vous demander la chimie de votre batterie (NMC ou LFP), également facultative : si vous ne la connaissez pas, les conseils sur la charge à 100 % restent simplement conditionnels. En ligne de commande : `--chem NMC` ou `--chem LFP`.
 
 **Coût de recharge :** le chiffre mis en avant est celui de la recharge **à domicile** (€/100 km estimé sur les km faits avec l'énergie de la maison), car il reste comparable d'un mois à l'autre. Les recharges sur borne (au-dessus de 7,4 kW) sont comptées en kWh à part ; leur prix varie trop (opérateur, heure, abonnement) pour être imposé. Si vous le renseignez, un total « bornes publiques comprises » s'ajoute.
 

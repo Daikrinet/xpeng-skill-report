@@ -4,7 +4,7 @@ Usage: python run.py <dossier_csv> <dossier_sortie> [--prev data_mois_prec.json]
 import argparse, json, os, subprocess, sys
 here = os.path.dirname(os.path.abspath(__file__))
 ap = argparse.ArgumentParser(); ap.add_argument('folder'); ap.add_argument('out')
-ap.add_argument('--prev'); ap.add_argument('--hist'); ap.add_argument('--home-max-kw', type=float, default=7.4); ap.add_argument('--public-price', type=float); ap.add_argument('--public-eur', type=float); ap.add_argument('--from-json'); ap.add_argument('--price', type=float); ap.add_argument('--hc', type=float); ap.add_argument('--hp', type=float); ap.add_argument('--hc-hours'); ap.add_argument('--tz', default='Europe/Paris'); ap.add_argument('--vin')
+ap.add_argument('--prev'); ap.add_argument('--hist'); ap.add_argument('--home-max-kw', type=float, default=7.4); ap.add_argument('--public-price', type=float); ap.add_argument('--public-eur', type=float); ap.add_argument('--from-json'); ap.add_argument('--chem', choices=['NMC', 'LFP'], help='chimie de la batterie si connue'); ap.add_argument('--price', type=float); ap.add_argument('--hc', type=float); ap.add_argument('--hp', type=float); ap.add_argument('--hc-hours'); ap.add_argument('--tz', default='Europe/Paris'); ap.add_argument('--vin')
 A = ap.parse_args(); os.makedirs(A.out, exist_ok=True)
 tmp = os.path.join(A.out, '_tmp.json')
 if A.from_json:
@@ -50,6 +50,7 @@ if A.hist:
         if l >= lab or l in seen: continue
         seen.add(l); hist.append((l, H))
     hist.sort(key=lambda x: x[0])
+if A.chem: D['chem'] = A.chem
 D['hist'] = [dict(l=l, km=H.get('km'), c=H.get('kwh100'), cap=H.get('cap'), stby=H.get('stby_kw'), cost100=(H.get('cost') or {}).get('per100')) for l, H in hist]
 if hist and not D.get('prev'):
     H = hist[-1][1]; D['prev'] = {k: H.get(k) for k in ['kwh100', 'regen_share', 'chg_kwh', 'km', 'trips', 'hours', 'vavg', 'med_trip', 'soc_ge95', 'soc_med', 'cap']}
@@ -89,4 +90,5 @@ Hh = D.get('health')
 if Hh: print(f"SANTE écart cellules médian {Hh['dt_med']} °C, max {Hh['dt_max']} °C | capacité par recharge {[c for _, c in Hh['cap_sess']]}")
 TA = D.get('tyre_alert')
 if TA: print(f"PNEUS alerte {'OUI' if TA['flag'] else 'non'} | écart max {TA['gap']} bar | pente vs autres roues (bar/mois) {TA['slopes']}")
+print('CHIMIE', D.get('chem') or 'inconnue (conseils sur le 100 % conditionnels)')
 if D['hist']: print(f"HISTORIQUE {len(D['hist'])} mois précédents : " + ' ; '.join(f"{x['l']} {x['km']} km {x['c']} kWh/100" for x in D['hist']))
