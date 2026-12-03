@@ -60,9 +60,55 @@ if A.hist:
         if not kept or (kept[-1][0] - e).days >= 25: kept.append((e, H))
     hist = [(e.isoformat(), H) for e, H in sorted(kept, key=lambda x: x[0])]
 if A.chem: D['chem'] = A.chem
-D['hist'] = [dict(l=l, km=H.get('km'), c=H.get('kwh100'), cap=H.get('cap'), stby=H.get('stby_kw'), cost100=(H.get('cost') or {}).get('per100')) for l, H in hist]
+D['hist'] = [dict(l=l, km=H.get('km'), c=H.get('kwh100'), cap=H.get('cap'), stby=H.get('stby_kw'), cost100=(H.get('cost') or {}).get('per100'), avg=(H.get('cost') or {}).get('avg')) for l, H in hist]
 if hist and not D.get('prev'):
     H = hist[-1][1]; D['prev'] = {k: H.get(k) for k in ['kwh100', 'regen_share', 'chg_kwh', 'km', 'trips', 'hours', 'vavg', 'med_trip', 'soc_ge95', 'soc_med', 'cap']}
+# coût domicile par jour : énergie tirée à la prise (par demi-heure) x tarif ; ligne = [date, km, kWh net, trajets, kWh prise, € domicile, kWh veille, partiel]
+price48 = None
+if A.price is not None: price48 = [A.price] * 48
+elif A.hc is not None and A.hp is not None and (D.get('cost') or {}).get('hc_slots'): price48 = [A.hc if (D['cost']['hc_slots'][i]) else A.hp for i in range(48)]
+gday = D.get('grid_day') or {}
+if D.get('dayrows') and len(D['dayrows'][0]) == 6:
+    rows8 = []
+    for d, km, kwh, n, sb, p in D['dayrows']:
+        v = gday.get(d, [0] * 48); gk = round(sum(v), 2)
+        rows8.append([d, km, kwh, n, gk, None if price48 is None else round(sum(a * b for a, b in zip(v, price48)), 3), sb, p])
+    D['dayrows'] = rows8
+
+def consolidate(D, hist_dir):
+    """Ajoute les jours de cette analyse à <hist>/jours.json (dédoublonné par date) et en tire l'évolution par semaine et par mois.
+    Seuls les jours complets comptent ; un jour partiel ne remplace jamais un jour complet."""
+    rows = D.get('dayrows') or []
+    if not hist_dir: return None
+    os.makedirs(hist_dir, exist_ok=True); fp = os.path.join(hist_dir, 'jours.json')
+    try: store = json.load(open(fp))
+    except Exception: store = {}
+    for row in rows:
+        old = store.get(row[0])
+        if old and old[7] == 0 and row[7] == 1: continue   # un jour partiel ne remplace pas un jour complet
+        store[row[0]] = row
+    json.dump(dict(sorted(store.items())), open(fp, 'w'), separators=(',', ':'))
+    full = [v for v in store.values() if len(v) == 8 and v[7] == 0]
+    if len(full) < 21: return None
+    def agg(key):
+        g = {}
+        for d, km, kwh, n, gk, eur, sb, p in full:
+            a = g.setdefault(key(d), dict(km=0, kwh=0, days=0, gk=0, eur=0, ed=0, sb=0))
+            a['km'] += km; a['kwh'] += kwh; a['days'] += 1; a['sb'] += sb
+            if eur is not None: a['eur'] += eur; a['gk'] += gk; a['ed'] += 1
+        return g
+    def out(g, min_days):
+        res = []
+        for k, a in sorted(g.items()):
+            if a['days'] < min_days: continue
+            eur = round(a['eur'], 1) if a['ed'] == a['days'] else None   # coût seulement si le tarif est connu pour tous les jours
+            res.append(dict(l=k, km=round(a['km']), days=a['days'], c=round(a['kwh'] / a['km'] * 100, 1) if a['km'] >= 30 else None,
+                            eur=eur, p100=round(eur / a['km'] * 100, 2) if eur is not None and a['km'] >= 30 else None,
+                            avg=round(a['eur'] / a['gk'] * 100, 1) if eur is not None and a['gk'] > 0 else None, stby=round(a['sb'] / a['days'], 1)))
+        return res
+    monday = lambda d: (datetime.date.fromisoformat(d) - datetime.timedelta(days=datetime.date.fromisoformat(d).weekday())).isoformat()
+    return dict(weeks=out(agg(monday), 5), months=out(agg(lambda d: d[:7]), 7), days=len(full))
+D['evo'] = consolidate(D, A.hist)
 dj = os.path.join(A.out, f'data_{lab}.json'); json.dump(D, open(dj, 'w'), separators=(',', ':'), ensure_ascii=False)
 if os.path.exists(tmp): os.remove(tmp)
 hp = os.path.join(A.out, f'xpeng_{lab}.html')

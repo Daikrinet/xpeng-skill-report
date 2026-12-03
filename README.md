@@ -21,7 +21,7 @@ Un skill pour [Claude](https://claude.ai) qui transforme les données de télém
 - Recharges : puissance, heures, temps passé à 99 % avant le départ, courbe de recharge rapide.
 - Santé de la batterie (capacité utile estimée), pression des pneus avec alerte, consommation à l'arrêt.
 - Conseils adaptés à la chimie de la batterie (NMC ou LFP, facultatif).
-- Historique : une ligne par période analysée (km, consommation, coût au 100 km, veille, capacité), avec deux graphiques, dès que deux périodes sont disponibles (voir [Suivre l'évolution dans le temps](#suivre-lévolution-dans-le-temps)).
+- Historique : consommation et coût de la recharge à domicile par semaine, et un tableau mois par mois (km, kWh/100 km, recharge en €, €/100 km, veille), dès que trois semaines de données sont conservées (voir [Suivre l'évolution dans le temps](#suivre-lévolution-dans-le-temps)).
 
 Les capacités et autonomies sont des **estimations** déduites des données, pas des mesures constructeur.
 
@@ -121,7 +121,7 @@ cp sortie/data_*.json historique/      # à conserver pour la prochaine comparai
 
 **Ce que ça ne fait pas (encore)**
 - La première comparaison n'apparaît qu'une fois qu'une fenêtre se terminant au moins 25 jours plus tôt est dans l'historique.
-- Le rapport ne retient qu'une photo par fenêtre : il ne reconstitue pas une courbe jour par jour sur plusieurs mois.
+- L'historique jour par jour est conservé dans `jours.json`, écrit automatiquement dans le dossier `--hist` (une ligne par jour : km, kWh, recharge à la prise, € à domicile, veille ; un jour partiel n'écrase jamais un jour complet). Il faut au moins 21 jours complets ; une semaine compte à partir de 5 jours, un mois à partir de 7. Conservez ce fichier avec les `data_*.json`. Sans lui, le rapport se limite à un petit tableau « période par période ».
 - Si les deux périodes n'ont pas la même durée, comparez les taux (kWh/100 km, veille, €/100 km) plutôt que les totaux.
 
 ## Vie privée
