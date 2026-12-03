@@ -27,8 +27,8 @@ Les capacités et autonomies sont des **estimations** déduites des données, pa
 Un rapport complet est fourni dans [`docs/demo/rapport_demo.html`](docs/demo/rapport_demo.html) (à télécharger puis ouvrir dans un navigateur ; connexion internet requise pour les graphiques). **Toutes les données sont inventées** : un mois simulé (physique simplifiée, VIN fictif, tarif fictif). Ce n'est la voiture de personne.
 
 ![Synthèse du mois](docs/img/01-synthese.png)
-![Où part l'énergie, conduite](docs/img/02-energie-conduite.png)
-![Recharge](docs/img/03-recharge.png)
+![Où part l'énergie](docs/img/02-energie.png)
+![Recharge : domicile (heures creuses / pleines) et bornes publiques](docs/img/03-recharge.png)
 ![Batterie, pneus et records](docs/img/04-batterie-pneus.png)
 
 ## 1. Récupérer vos données
