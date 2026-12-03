@@ -3,12 +3,12 @@
 # requires-python = ">=3.9"
 # dependencies = ["pandas", "numpy"]
 # ///
-"""Tout-en-un : CSV du mois -> data_<AAAA-MM>.json + xpeng_<AAAA-MM>.html + résumé court sur stdout.
-Usage: python run.py <dossier_csv> <dossier_sortie> [--prev data_mois_prec.json] [--price 0.25 | --hc 0.20 --hp 0.27 --hc-hours 22:30-06:30] [--month AAAA-MM] [--from-json data.json] [--tz Europe/Paris] [--vin VIN]"""
+"""Tout-en-un : CSV du mois -> data_<AAAA-MM-JJ>.json + xpeng_<AAAA-MM-JJ>.html (date de fin de période) + résumé court sur stdout.
+Usage: python run.py <dossier_csv> <dossier_sortie> [--prev data_mois_prec.json] [--price 0.25 | --hc 0.20 --hp 0.27 --hc-hours 22:30-06:30] [--last-days 30 | --month AAAA-MM] [--from-json data.json] [--tz Europe/Paris] [--vin VIN]"""
 import argparse, json, os, subprocess, sys
 here = os.path.dirname(os.path.abspath(__file__))
 ap = argparse.ArgumentParser(); ap.add_argument('folder'); ap.add_argument('out')
-ap.add_argument('--prev'); ap.add_argument('--hist'); ap.add_argument('--month'); ap.add_argument('--home-max-kw', type=float, default=7.4); ap.add_argument('--public-price', type=float); ap.add_argument('--public-eur', type=float); ap.add_argument('--from-json'); ap.add_argument('--chem', choices=['NMC', 'LFP'], help='chimie de la batterie si connue'); ap.add_argument('--price', type=float); ap.add_argument('--hc', type=float); ap.add_argument('--hp', type=float); ap.add_argument('--hc-hours'); ap.add_argument('--tz', default='Europe/Paris'); ap.add_argument('--vin')
+ap.add_argument('--prev'); ap.add_argument('--hist'); ap.add_argument('--month'); ap.add_argument('--last-days', type=int); ap.add_argument('--home-max-kw', type=float, default=7.4); ap.add_argument('--public-price', type=float); ap.add_argument('--public-eur', type=float); ap.add_argument('--from-json'); ap.add_argument('--chem', choices=['NMC', 'LFP'], help='chimie de la batterie si connue'); ap.add_argument('--price', type=float); ap.add_argument('--hc', type=float); ap.add_argument('--hp', type=float); ap.add_argument('--hc-hours'); ap.add_argument('--tz', default='Europe/Paris'); ap.add_argument('--vin')
 A = ap.parse_args(); os.makedirs(A.out, exist_ok=True)
 tmp = os.path.join(A.out, '_tmp.json')
 if A.from_json:
@@ -18,6 +18,7 @@ else:
     if A.vin: cmd += ['--vin', A.vin]
     if A.prev: cmd += ['--prev', A.prev]
     if A.month: cmd += ['--month', A.month]
+    if A.last_days: cmd += ['--last-days', str(A.last_days)]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode: sys.exit((r.stdout + r.stderr)[-1500:])
     D = json.load(open(tmp))
@@ -42,19 +43,22 @@ if g and home_ok:
                  'home_kwh': round(tot), 'pub_kwh': round(pk), 'per100': round(eur / kmh * 100, 2), 'total100': None if pe is None else round(total / D['km'] * 100, 2), 'km_home': round(kmh), 'avg': round(eur / tot, 4) if tot else None,
                  'pub_avg': round(pe / pk, 4) if pe is not None and pk else None, 'pub_missing': bool(pub.get('n', 0) > 0 and pe is None),
                  'hc_share': None if hcs is None else round(hcs, 0), 'hc_slots': slots}
-dd, mm, yy = D['period'][1].split('/'); lab = f'{yy}-{mm}'
-import glob
+dd, mm, yy = D['period'][1].split('/'); lab = f'{yy}-{mm}-{dd}'
+import datetime, glob
+end = datetime.date(int(yy), int(mm), int(dd))
 hist = []
 if A.hist:
-    seen = set()
-    for fp in sorted(glob.glob(os.path.join(A.hist, '**', 'data_*.json'), recursive=True)):
+    cand = []
+    for fp in glob.glob(os.path.join(A.hist, '**', 'data_*.json'), recursive=True):
         try: H = json.load(open(fp))
         except Exception: continue
         if not isinstance(H, dict) or 'period' not in H: continue
-        _, m_, y_ = H['period'][1].split('/'); l = f'{y_}-{m_}'
-        if l >= lab or l in seen: continue
-        seen.add(l); hist.append((l, H))
-    hist.sort(key=lambda x: x[0])
+        d_, m_, y_ = H['period'][1].split('/'); e = datetime.date(int(y_), int(m_), int(d_))
+        if (end - e).days >= 25: cand.append((e, H))  # fenêtre précédente : pas de chevauchement notable
+    kept = []
+    for e, H in sorted(cand, key=lambda x: x[0], reverse=True):  # une fenêtre par tranche de ~25 jours
+        if not kept or (kept[-1][0] - e).days >= 25: kept.append((e, H))
+    hist = [(e.isoformat(), H) for e, H in sorted(kept, key=lambda x: x[0])]
 if A.chem: D['chem'] = A.chem
 D['hist'] = [dict(l=l, km=H.get('km'), c=H.get('kwh100'), cap=H.get('cap'), stby=H.get('stby_kw'), cost100=(H.get('cost') or {}).get('per100')) for l, H in hist]
 if hist and not D.get('prev'):
@@ -96,4 +100,4 @@ if Hh: print(f"SANTE écart cellules médian {Hh['dt_med']} °C, max {Hh['dt_max
 TA = D.get('tyre_alert')
 if TA: print(f"PNEUS alerte {'OUI' if TA['flag'] else 'non'} | écart max {TA['gap']} bar | pente vs autres roues (bar/mois) {TA['slopes']}")
 print('CHIMIE', D.get('chem') or 'inconnue (conseils sur le 100 % conditionnels)')
-if D['hist']: print(f"HISTORIQUE {len(D['hist'])} mois précédents : " + ' ; '.join(f"{x['l']} {x['km']} km {x['c']} kWh/100" for x in D['hist']))
+if D['hist']: print(f"HISTORIQUE {len(D['hist'])} fenêtres précédentes : " + ' ; '.join(f"{x['l']} {x['km']} km {x['c']} kWh/100" for x in D['hist']))
