@@ -42,7 +42,7 @@ Xpeng fournit les données de votre véhicule sur demande (Data Act européen) :
 3. **Sélectionnez toutes les catégories de données** (« Select all ») : une sélection partielle donne un export incomplet.
 4. Choisissez la période : **30 jours** (le maximum). Les données vont jusqu'à la veille.
 5. Envoyez la demande. Elle apparaît dans « Recent activity » avec le statut « Processing » ; le bouton **« Download »** apparaît en général au bout de quelques minutes.
-6. Téléchargez le ZIP (nom du type `DA2026…`, environ 10 à 20 Mo). Décompressez-le sans renommer les fichiers : leurs noms indiquent le type de données et la partie.
+6. Téléchargez le ZIP (nom du type `DA2026…`, environ 10 à 20 Mo). **Inutile de le décompresser** : le skill et le script lisent directement le ZIP. Ne renommez pas les fichiers, leurs noms indiquent le type de données et la partie.
 
 ### À savoir
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Analyse mensuelle Xpeng : CSV bruts (1 Hz) -> data.json.
 Usage: python analyze.py <dossier_csv> <sortie.json> [--tz Europe/Paris] [--vin VIN] [--prev data_prev.json]"""
-import argparse, glob, json, os, sys
+import argparse, atexit, glob, json, os, shutil, sys, tempfile, zipfile
 import numpy as np, pandas as pd
 
 COLS = {
@@ -13,7 +13,26 @@ COLS = {
 SIG = {'op': 'esp_vehspd', 'pe': 'bms_battvolt', 'st': 'ldcu_tpmsprfl'}
 r = lambda x, n=1: round(float(x), n)
 
+def unzip_inputs(folder):
+    """Accepte un dossier de CSV, un dossier contenant des .zip, ou un .zip : extrait seulement les .csv dans un dossier temporaire."""
+    zips = [folder] if os.path.isfile(folder) and folder.lower().endswith('.zip') else \
+        sorted(glob.glob(os.path.join(folder, '**', '*.zip'), recursive=True)) if os.path.isdir(folder) else []
+    if not zips: return folder
+    tmp = tempfile.mkdtemp(prefix='xpeng_csv_'); atexit.register(shutil.rmtree, tmp, True)
+    for z in zips:
+        with zipfile.ZipFile(z) as zf:
+            for n in zf.namelist():
+                if n.lower().endswith('.csv') and not os.path.basename(n).startswith('.'):
+                    with zf.open(n) as src, open(os.path.join(tmp, os.path.basename(n)), 'wb') as dst:
+                        while True:
+                            b = src.read(1 << 20)
+                            if not b: break
+                            dst.write(b)
+    print('ZIP décompressé(s) :', len(zips), '->', len(os.listdir(tmp)), 'fichier(s) CSV')
+    return tmp
+
 def load(folder, vin=None):
+    folder = unzip_inputs(folder)
     files = sorted(glob.glob(os.path.join(folder, '**', '*.csv'), recursive=True))
     parts = {k: [] for k in COLS}
     for f in files:
