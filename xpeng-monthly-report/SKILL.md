@@ -38,6 +38,8 @@ Copie cette liste et coche-la au fil du travail :
 
 Il faut les 3 familles `operation`, `power_energy` et `status` (les `_part1`, `_part2` sont fusionnés automatiquement). Donne au script le dossier de CSV, un dossier contenant des `.zip` (plusieurs exports qui se chevauchent sont fusionnés et dédoublonnés) ou un `.zip` : il extrait lui-même les CSV, ne décompresse pas à la main. Si plusieurs mois sont mélangés, ne passe qu'un sous-dossier du mois. S'il manque une famille, dis laquelle.
 
+**Un mois civil à la fois.** Les exports (30, 14 ou 7 jours) débordent souvent sur le mois voisin. Pour un rapport sur un mois civil, ajoute `--month AAAA-MM` : seules les données de ce mois (heure locale) sont analysées, même si le dossier en contient davantage. Sans `--month`, le rapport couvre tout le dossier.
+
 ### 2. Tarif et chimie de la batterie
 
 Si tu disposes d'une mémoire persistante, cherche-y d'abord le tarif et la chimie : réutilise-les sans les redemander. Sinon, demande (en expliquant que c'est sur la facture ou dans l'espace client, lignes « kWh heures creuses » et « kWh heures pleines », prix TTC) :
@@ -51,14 +53,14 @@ Une fois les réponses données, enregistre-les en mémoire si elle existe (lign
 
 ### 3. Historique (optionnel)
 
-Les mois précédents sont les `data_AAAA-MM.json` déjà produits. Cherche-les sur le disque (ou dans le dossier parent des mois) et passe leur dossier à `--hist` : le script en déduit le mois précédent (écarts) et l'historique. Sans JSON, lance sans : ne recalcule jamais un ancien mois depuis ses CSV.
+Les mois précédents sont les `data_AAAA-MM.json` déjà produits. Cherche-les sur le disque (ou dans le dossier parent des mois) et passe leur dossier à `--hist` : le script en déduit le mois précédent (écarts) et l'historique. Sans JSON, lance sans : ne recalcule jamais un ancien mois depuis ses CSV, sauf si l'utilisateur te demande de constituer cet historique (lance alors un rapport par mois avec `--month` et conserve chaque `data_AAAA-MM.json` dans un dossier d'historique). Le mois précédent est celui qui précède le mois analysé ; un JSON du même mois ou d'un mois postérieur est ignoré.
 
 ### 4. Lancer et vérifier
 
 ```bash
 uv run <SKILL_DIR>/scripts/run.py <dossier_csv> <SORTIE> [--hist <dossier_json>] \
   [--price 0.25 | --hc 0.14 --hp 0.18 --hc-hours 22:00-06:00] \
-  [--public-price 0.55 | --public-eur 31] [--home-max-kw 7.4] [--chem NMC|LFP] [--tz Europe/Paris]
+  [--public-price 0.55 | --public-eur 31] [--home-max-kw 7.4] [--chem NMC|LFP] [--month AAAA-MM] [--tz Europe/Paris]
 ```
 
 Compte 1 à 3 minutes (plus pour plusieurs centaines de Mo : préviens l'utilisateur). Le script écrit `xpeng_AAAA-MM.html` et `data_AAAA-MM.json`, et affiche un résumé d'environ 15 lignes. Les heures creuses sont arrondies à la demi-heure (début vers le bas, fin vers le haut).
@@ -86,7 +88,9 @@ Le script calcule sans raisonner : ses « insights » sont des règles fixes. La
 2. pour chacun, pose **au moins 2 hypothèses concurrentes**, dis ce qui permettrait de les départager et le niveau de certitude (« probable », « à vérifier ») ; une hypothèse n'est jamais un fait ;
 3. termine par **une action concrète et mesurable** pour le mois suivant.
 
-Compare à l'historique de l'utilisateur, jamais à une valeur « normale » inventée. Réponds en français, concis, avec ce plan :
+Compare à l'historique de l'utilisateur, jamais à une valeur « normale » inventée.
+
+**Mois en cours (incomplet).** Si la période du rapport s'arrête avant la fin du mois, les totaux (km, trajets, heures, coût total) ne sont pas comparables au mois précédent. Compare des **taux** : kWh/100 km, veille, part de récupération, €/100 km, vitesse moyenne. Dis quelle part du mois est couverte ; en dessous d'une semaine de données (ou de quelques centaines de km), préviens que les écarts ne sont pas significatifs (le coût au 100 km, en particulier, est faussé par la veille quand peu de km sont roulés). Les mentions « (préc. …) » du résumé portent sur des totaux : ne les cite pas telles quelles. Réponds en français, concis, avec ce plan :
 
 ```
 **Bilan AAAA-MM** (période, km) - tableau court : chiffres clés et écart avec le mois précédent

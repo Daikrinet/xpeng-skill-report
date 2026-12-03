@@ -4,11 +4,11 @@
 # dependencies = ["pandas", "numpy"]
 # ///
 """Tout-en-un : CSV du mois -> data_<AAAA-MM>.json + xpeng_<AAAA-MM>.html + résumé court sur stdout.
-Usage: python run.py <dossier_csv> <dossier_sortie> [--prev data_mois_prec.json] [--price 0.25 | --hc 0.20 --hp 0.27 --hc-hours 22:30-06:30] [--from-json data.json] [--tz Europe/Paris] [--vin VIN]"""
+Usage: python run.py <dossier_csv> <dossier_sortie> [--prev data_mois_prec.json] [--price 0.25 | --hc 0.20 --hp 0.27 --hc-hours 22:30-06:30] [--month AAAA-MM] [--from-json data.json] [--tz Europe/Paris] [--vin VIN]"""
 import argparse, json, os, subprocess, sys
 here = os.path.dirname(os.path.abspath(__file__))
 ap = argparse.ArgumentParser(); ap.add_argument('folder'); ap.add_argument('out')
-ap.add_argument('--prev'); ap.add_argument('--hist'); ap.add_argument('--home-max-kw', type=float, default=7.4); ap.add_argument('--public-price', type=float); ap.add_argument('--public-eur', type=float); ap.add_argument('--from-json'); ap.add_argument('--chem', choices=['NMC', 'LFP'], help='chimie de la batterie si connue'); ap.add_argument('--price', type=float); ap.add_argument('--hc', type=float); ap.add_argument('--hp', type=float); ap.add_argument('--hc-hours'); ap.add_argument('--tz', default='Europe/Paris'); ap.add_argument('--vin')
+ap.add_argument('--prev'); ap.add_argument('--hist'); ap.add_argument('--month'); ap.add_argument('--home-max-kw', type=float, default=7.4); ap.add_argument('--public-price', type=float); ap.add_argument('--public-eur', type=float); ap.add_argument('--from-json'); ap.add_argument('--chem', choices=['NMC', 'LFP'], help='chimie de la batterie si connue'); ap.add_argument('--price', type=float); ap.add_argument('--hc', type=float); ap.add_argument('--hp', type=float); ap.add_argument('--hc-hours'); ap.add_argument('--tz', default='Europe/Paris'); ap.add_argument('--vin')
 A = ap.parse_args(); os.makedirs(A.out, exist_ok=True)
 tmp = os.path.join(A.out, '_tmp.json')
 if A.from_json:
@@ -17,6 +17,7 @@ else:
     cmd = [sys.executable, '-I', os.path.join(here, 'analyze.py'), A.folder, tmp, '--tz', A.tz, '--home-max-kw', str(A.home_max_kw)]
     if A.vin: cmd += ['--vin', A.vin]
     if A.prev: cmd += ['--prev', A.prev]
+    if A.month: cmd += ['--month', A.month]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode: sys.exit((r.stdout + r.stderr)[-1500:])
     D = json.load(open(tmp))
