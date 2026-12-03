@@ -53,7 +53,7 @@ Xpeng fournit les données de votre véhicule sur demande (Data Act européen) :
 - Les données sont des signaux bruts (environ un par seconde) : **pas de GPS, pas de liste de trajets ni de recharges**. Le skill les reconstitue à partir des signaux.
 - Un mois décompressé pèse environ 340 Mo. Un fichier est limité à un million de lignes, d'où les suffixes `_part1`, `_part2`, etc.
 
-Source de la procédure : le [guide de LogbooX](https://logboox.app/guides/request-xpeng-data), site tiers non affilié à Xpeng. L'interface peut évoluer : en cas de doute, fiez-vous au site officiel.
+L'interface peut évoluer : en cas de doute, fiez-vous au site officiel.
 
 ### Les fichiers attendus
 
