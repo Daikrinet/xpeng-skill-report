@@ -53,7 +53,7 @@ Une fois les réponses données, enregistre-les en mémoire si elle existe (lign
 
 ### 3. Historique (optionnel)
 
-Les mois précédents sont les `data_AAAA-MM.json` déjà produits. Cherche-les sur le disque (ou dans le dossier parent des mois) et passe leur dossier à `--hist` : le script en déduit le mois précédent (écarts) et l'historique. Sans JSON, lance sans : ne recalcule jamais une ancienne période depuis ses CSV, sauf si l'utilisateur te demande de constituer cet historique. Le script retient comme **fenêtre précédente** le JSON dont la période se termine au moins 25 jours avant la fin de la période analysée (le plus récent), et en tire l'historique, au plus une fenêtre par tranche de 25 jours. Les fichiers sont nommés `data_AAAA-MM-JJ.json` (date de fin) : conserve-les tous dans un même dossier d'historique.
+Les mois précédents sont les `data_AAAA-MM.json` déjà produits. Cherche-les sur le disque (ou dans le dossier parent des mois) et passe leur dossier à `--hist` : le script en déduit le mois précédent (écarts) et l'historique. Sans JSON, lance sans : ne recalcule jamais une ancienne période depuis ses CSV, sauf si l'utilisateur te demande de constituer cet historique. Le script retient comme **fenêtre précédente** le JSON dont la période se termine au moins 25 jours avant la fin de la période analysée (le plus récent), et en tire l'historique, au plus une fenêtre par tranche de 25 jours. Les fichiers sont nommés `data_AAAA-MM-JJ.json` (date de fin) : conserve-les tous dans un même dossier d'historique. Dès qu'il y a deux périodes, le rapport affiche une section « Historique » (tableau et graphiques) : mentionne-la à l'utilisateur ; sinon, dis quand elle apparaîtra (au moins 25 jours après la première analyse).
 
 ### 4. Lancer et vérifier
 

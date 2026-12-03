@@ -21,7 +21,7 @@ Un skill pour [Claude](https://claude.ai) qui transforme les données de télém
 - Recharges : puissance, heures, temps passé à 99 % avant le départ, courbe de recharge rapide.
 - Santé de la batterie (capacité utile estimée), pression des pneus avec alerte, consommation à l'arrêt.
 - Conseils adaptés à la chimie de la batterie (NMC ou LFP, facultatif).
-- Historique mois par mois.
+- Historique : une ligne par période analysée (km, consommation, coût au 100 km, veille, capacité), avec deux graphiques, dès que deux périodes sont disponibles (voir [Suivre l'évolution dans le temps](#suivre-lévolution-dans-le-temps)).
 
 Les capacités et autonomies sont des **estimations** déduites des données, pas des mesures constructeur.
 
@@ -103,6 +103,26 @@ Avec [uv](https://docs.astral.sh/uv/), pas besoin d'installer `pandas` ni `numpy
 Cela produit `xpeng_AAAA-MM.html` (le tableau de bord, qui charge Chart.js depuis un CDN : connexion internet nécessaire pour voir les graphiques) et `data_AAAA-MM.json` (à conserver pour comparer le mois suivant). Options : `--last-days 30` (fenêtre glissante : ne garde que les 30 derniers jours), `--month AAAA-MM` (limite l'analyse à un mois civil), `--price` (prix unique), `--public-price` ou `--public-eur` (bornes publiques), `--home-max-kw` (seuil domicile, 7,4 par défaut), `--tz`, `--vin`.
 
 Les signaux utilisés sont décrits dans [docs/COLONNES.md](docs/COLONNES.md).
+
+## Suivre l'évolution dans le temps
+
+Un seul export donne une photo. Pour voir l'évolution, refaites un export régulièrement (toutes les semaines ou tous les mois) et conservez les JSON produits.
+
+**Principe**
+- Chaque analyse produit `data_AAAA-MM-JJ.json` et `xpeng_AAAA-MM-JJ.html`, nommés d'après la **date de fin de période**. Deux analyses faites le même mois ne s'écrasent donc pas.
+- Avec `--last-days 30`, le rapport ne garde que les 30 derniers jours de données, quel que soit le mois : on exploite toute la période disponible, y compris la fin du mois précédent, et deux rapports successifs ont la même durée. Les exports qui se chevauchent (par exemple un export de 14 jours chaque semaine) sont fusionnés et dédoublonnés sur l'horodatage.
+- `--month AAAA-MM` fait l'inverse : il limite l'analyse à un mois civil, utile pour constituer un historique mensuel.
+- Placez tous les `data_*.json` dans un même dossier et passez-le à `--hist`. Le script choisit comme **fenêtre précédente** le JSON dont la période se termine au moins 25 jours avant la fin de la période analysée (le plus récent), et affiche les écarts (« préc. ») dans le résumé et le rapport. L'historique contient au plus une fenêtre par tranche de 25 jours. Les anciens JSON mensuels restent compatibles : seule la date de fin de leur période compte.
+
+```bash
+python xpeng-monthly-report/scripts/run.py exports/ sortie/ --last-days 30 --hist historique/
+cp sortie/data_*.json historique/      # à conserver pour la prochaine comparaison
+```
+
+**Ce que ça ne fait pas (encore)**
+- La première comparaison n'apparaît qu'une fois qu'une fenêtre se terminant au moins 25 jours plus tôt est dans l'historique.
+- Le rapport ne retient qu'une photo par fenêtre : il ne reconstitue pas une courbe jour par jour sur plusieurs mois.
+- Si les deux périodes n'ont pas la même durée, comparez les taux (kWh/100 km, veille, €/100 km) plutôt que les totaux.
 
 ## Vie privée
 
