@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["pandas", "numpy"]
+# ///
 """Tout-en-un : CSV du mois -> data_<AAAA-MM>.json + xpeng_<AAAA-MM>.html + résumé court sur stdout.
 Usage: python run.py <dossier_csv> <dossier_sortie> [--prev data_mois_prec.json] [--price 0.25 | --hc 0.20 --hp 0.27 --hc-hours 22:30-06:30] [--from-json data.json] [--tz Europe/Paris] [--vin VIN]"""
 import argparse, json, os, subprocess, sys
