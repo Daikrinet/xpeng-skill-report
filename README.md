@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/img/logo.png" alt="Logo Bilan mensuel Xpeng" width="120"></p>
+
 # Bilan mensuel Xpeng
 
 Un skill pour [Claude](https://claude.ai) qui transforme les données de télémétrie de votre Xpeng en un tableau de bord lisible : consommation, coût de l'électricité, recharges, santé de la batterie, pneus, historique mois par mois.
