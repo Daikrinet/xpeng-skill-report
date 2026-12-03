@@ -75,7 +75,7 @@ Le skill est le dossier `xpeng-monthly-report/` (il contient `SKILL.md`, les scr
 
 Le skill vous guide : il demande où sont vos fichiers, votre tarif d'électricité (plage d'heures creuses, prix du kWh en creuses et en pleines) et, s'il y en a, le prix payé aux bornes publiques.
 
-> **Pourquoi du Python plutôt que laisser Claude lire les données ?** Votre voiture enregistre chaque signal (vitesse, batterie, pneus…) **une fois par seconde** (« 1 Hz » dans le jargon), jour et nuit. Un mois de données, c'est donc environ 2,6 millions de lignes par fichier, réparties sur plusieurs fichiers : bien trop pour passer dans la conversation, et ce serait extrêmement coûteux en tokens (et peu fiable pour de l'arithmétique). Le calcul est donc fait localement par les scripts, de façon reproductible ; Claude ne reçoit qu'un résumé d'une quinzaine de lignes, qu'il interprète. Résultat : peu de tokens consommés, des chiffres identiques d'une exécution à l'autre, et vos données brutes ne sont jamais envoyées dans la conversation.
+> **Pourquoi du Python plutôt que laisser Claude lire les données ?** Votre voiture enregistre chaque signal (vitesse, batterie, pneus…) **une fois par seconde** (« 1 Hz » dans le jargon), jour et nuit. Un mois de données, c'est donc environ 2,6 millions de lignes par fichier, réparties sur plusieurs fichiers : bien trop pour passer dans la conversation, et ce serait extrêmement coûteux en tokens (et peu fiable pour de l'arithmétique). Le calcul est donc fait par les scripts, dans l'environnement d'exécution de Claude, de façon reproductible ; Claude ne lit pas les millions de lignes, seulement un résumé d'une quinzaine de lignes qu'il interprète. Résultat : peu de tokens consommés et des chiffres identiques d'une exécution à l'autre. Attention : vos fichiers sont tout de même transmis à cet environnement pour être traités (voir « Vie privée »).
 
 > **Script seul ou skill ?** Le script produit les chiffres et le tableau de bord (règles fixes). Le skill ajoute ce qu'un script ne fait pas : accompagner un débutant, mémoriser le tarif, puis **interpréter** les résultats (croiser les indicateurs, proposer des hypothèses concurrentes, suggérer une action) et répondre à vos questions de suivi.
 
@@ -97,7 +97,7 @@ Les signaux utilisés sont décrits dans [docs/COLONNES.md](docs/COLONNES.md).
 
 - Vos fichiers contiennent le **numéro de série du véhicule (VIN)**, vos horaires et vos habitudes de recharge. **Ne les publiez pas**, ni dans une issue, ni ailleurs.
 - Ce dépôt ne contient aucune donnée ; le `.gitignore` bloque les CSV, les `data_*.json` et les rapports générés.
-- Avec Claude, les fichiers que vous joignez sont envoyés dans la conversation : appliquez vos propres règles de confidentialité.
+- Avec Claude, les fichiers que vous joignez ou dont vous indiquez le dossier sont transmis à l'environnement d'exécution de Claude pour être analysés : ils ne restent pas uniquement sur votre ordinateur. Appliquez vos propres règles de confidentialité. Si vous préférez que rien ne quitte votre machine, utilisez le script en ligne de commande (section ci-dessous).
 
 ## Contribuer
 
