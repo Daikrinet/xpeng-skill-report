@@ -65,7 +65,7 @@ Il faut les 3 familles de fichiers (avec leurs éventuels `_part1`, `_part2`) :
 
 ## 2. Installer le skill dans Claude
 
-Le skill est le dossier `xpeng-monthly-report/` (il contient `SKILL.md`, les scripts et le modèle de page). Prérequis : l'exécution de code activée dans Claude.
+Le skill est le dossier `xpeng-monthly-report/` (il contient `SKILL.md`, ses fichiers de référence, les scripts et le modèle de page). Prérequis : l'exécution de code activée dans Claude.
 
 ### Claude Desktop (et claude.ai)
 
