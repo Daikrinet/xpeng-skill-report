@@ -216,6 +216,8 @@ def main():
     slot = m.ltime.dt.hour * 2 + (m.ltime.dt.minute >= 30).astype(int)
     gh = m.chg.where(~pub).fillna(0).groupby(slot).sum() / 3600
     D['grid_half'] = [r(gh.get(i, 0), 3) for i in range(48)]
+    gp = m.chg.where(pub).fillna(0).groupby(slot).sum() / 3600
+    D['grid_half_pub'] = [r(gp.get(i, 0), 3) for i in range(48)]
     D['public'] = {'n': int(len(P_)), 'kwh_grid': r(P_.kwh_grid.sum()) if len(P_) else 0, 'kwh_batt': r(P_.kwh_batt.sum()) if len(P_) else 0,
                    'pmax': r(P_.pmax.max()) if len(P_) else 0, 'home_max_kw': A.home_max_kw}
     # pneus
