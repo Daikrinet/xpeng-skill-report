@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["pandas", "numpy"]
+# ///
 """Analyse mensuelle Xpeng : CSV bruts (1 Hz) -> data.json.
 Usage: python analyze.py <dossier_csv> <sortie.json> [--tz Europe/Paris] [--vin VIN] [--prev data_prev.json]"""
 import argparse, atexit, glob, json, os, shutil, sys, tempfile, zipfile
