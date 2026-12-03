@@ -14,10 +14,11 @@ Un skill pour [Claude](https://claude.ai) qui transforme les données de télém
 
 - Chiffres clés du mois, avec l'écart par rapport au mois précédent : kilomètres, trajets, consommation (kWh/100 km), énergie récupérée.
 - **Où part l'énergie** : de la prise à la route (roulage, veille, pertes de charge) et autonomie réelle comparée à l'autonomie affichée.
-- **Coût de l'électricité** : tarif heures creuses / pleines, recharges à domicile et sur borne publique séparées (au-delà de 7,4 kW, une recharge est considérée comme publique).
+- **Coût de l'électricité** : tarif heures creuses / pleines, €/100 km à domicile ; les recharges sur borne publique (au-delà de 7,4 kW) sont comptées à part, leur prix est facultatif. Un graphique empilé et un donut montrent la part domicile (creuses / pleines) et bornes publiques.
 - Consommation selon la vitesse et la température de la batterie, style de conduite, heures de conduite.
 - Recharges : puissance, heures, temps passé à 99 % avant le départ, courbe de recharge rapide.
 - Santé de la batterie (capacité utile estimée), pression des pneus avec alerte, consommation à l'arrêt.
+- Conseils adaptés à la chimie de la batterie (NMC ou LFP, facultatif).
 - Historique mois par mois.
 
 Les capacités et autonomies sont des **estimations** déduites des données, pas des mesures constructeur.
@@ -80,6 +81,10 @@ Le skill vous guide : il demande où sont vos fichiers, votre tarif d'électrici
 > **Pourquoi du Python plutôt que laisser Claude lire les données ?** Votre voiture enregistre chaque signal (vitesse, batterie, pneus…) **une fois par seconde** (« 1 Hz » dans le jargon), jour et nuit. Un mois de données, c'est donc environ 2,6 millions de lignes par fichier, réparties sur plusieurs fichiers : bien trop pour passer dans la conversation, et ce serait extrêmement coûteux en tokens (et peu fiable pour de l'arithmétique). Le calcul est donc fait par les scripts, dans l'environnement d'exécution de Claude, de façon reproductible ; Claude ne lit pas les millions de lignes, seulement un résumé d'une quinzaine de lignes qu'il interprète. Résultat : peu de tokens consommés et des chiffres identiques d'une exécution à l'autre. Attention : vos fichiers sont tout de même transmis à cet environnement pour être traités (voir « Vie privée »).
 
 > **Script seul ou skill ?** Le script produit les chiffres et le tableau de bord (règles fixes). Le skill ajoute ce qu'un script ne fait pas : accompagner un débutant, mémoriser le tarif, puis **interpréter** les résultats (croiser les indicateurs, proposer des hypothèses concurrentes, suggérer une action) et répondre à vos questions de suivi.
+
+### Et avec ChatGPT, Gemini ou un autre assistant ?
+
+**Non testé.** Le format de skill (un dossier avec un fichier `SKILL.md`) devient un standard ouvert, et d'après plusieurs sources (non officielles) Gemini et ChatGPT en acceptent une forme, sous conditions (offre, import d'un dossier ou d'un zip, exécution de scripts). Mais ce skill a été écrit pour Claude : certaines consignes s'appuient sur ses outils (accès au dossier de l'ordinateur, mémoire, questions à choix). Je ne peux donc pas promettre qu'il fonctionne ailleurs. Dans tous les cas, **les scripts Python marchent seuls** avec n'importe quel assistant capable d'exécuter du code, ou sans assistant (section ci-dessous). Si vous l'essayez, un retour via une « issue » est bienvenu.
 
 ## Sans Claude : en ligne de commande
 
